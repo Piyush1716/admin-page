@@ -22,10 +22,25 @@ def slugify(text):
     text = re.sub(r'[\s_-]+', '-', text)
     return text
 
-# ─── Serve frontend ───────────────────────────────────────────────────────────
+# ─── Serve frontend & page routes ─────────────────────────────────────────────
 
 @app.route("/")
 def index():
+    return send_from_directory("static", "index.html")
+
+@app.route("/calculator")
+@app.route("/calculator/")
+@app.route("/calculator.html")
+def calculator_page():
+    return send_from_directory("static", "index.html")
+
+@app.route("/dashboard")
+@app.route("/products")
+@app.route("/categories")
+@app.route("/stones")
+@app.route("/orders")
+@app.route("/reviews")
+def admin_pages():
     return send_from_directory("static", "index.html")
 
 # ─── Categories ───────────────────────────────────────────────────────────────

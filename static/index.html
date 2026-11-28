@@ -10,6 +10,30 @@
     if (t === 'dark') {
       document.documentElement.classList.add('dark-theme');
     }
+    // Detect initial page from URL path or hash
+    const p = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    const h = window.location.hash.replace(/^#+/, '').toLowerCase();
+    let initialPage = 'dashboard';
+    if (p === 'calculator' || p === 'calculator.html' || h === 'calculator') {
+      initialPage = 'calculator';
+    } else if (['dashboard', 'products', 'categories', 'stones', 'orders', 'reviews'].includes(p)) {
+      initialPage = p;
+    } else if (['dashboard', 'products', 'categories', 'stones', 'orders', 'reviews'].includes(h)) {
+      initialPage = h;
+    }
+    window.__INITIAL_PAGE__ = initialPage;
+    window.__getInitialPage = function() {
+      const curP = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+      const curH = window.location.hash.replace(/^#+/, '').toLowerCase();
+      if (curP === 'calculator' || curP === 'calculator.html' || curH === 'calculator') return 'calculator';
+      const known = ['dashboard', 'products', 'categories', 'stones', 'orders', 'reviews'];
+      if (known.includes(curP)) return curP;
+      if (known.includes(curH)) return curH;
+      return 'dashboard';
+    };
+    if (initialPage !== 'dashboard') {
+      document.write('<style id="pre-route-style">#page-dashboard{display:none !important;}#page-' + initialPage + '{display:block !important;}</style>');
+    }
   })();
 </script>
 <style>
@@ -135,6 +159,30 @@
     transition: all var(--transition);
     border-left: 2px solid transparent;
     position: relative;
+    text-decoration: none;
+  }
+
+  .nav-ext-badge {
+    margin-left: auto;
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    text-decoration: none;
+  }
+  .nav-item:hover .nav-ext-badge {
+    color: var(--gold);
+    border-color: var(--gold-dim);
+  }
+  .nav-item.active .nav-ext-badge {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: var(--gold-glow);
   }
 
   .nav-item:hover {
@@ -1616,10 +1664,11 @@
       <span class="badge" id="nav-review-count">—</span>
     </div>
     <div class="nav-section-label">Manufacturing</div>
-    <div class="nav-item" onclick="goTo('calculator')">
+    <a href="/calculator" target="_blank" rel="noopener noreferrer" class="nav-item" id="nav-item-calculator" onclick="handleCalculatorNav(event)" title="Open Cost Calculator in separate tab (/calculator)">
       <span class="icon">📿</span> Cost Calculator
       <span class="badge" id="nav-recipe-count">—</span>
-    </div>
+      <span class="nav-ext-badge" title="Opens in separate tab">tab ↗</span>
+    </a>
   </nav>
   <div class="sidebar-footer">Shubhanjali Store</div>
 </aside>
@@ -1647,6 +1696,16 @@
         <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="s-revenue">—</div><div class="stat-sub">fulfilled orders</div></div>
       </div>
       <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">📿 Gemstone Cost Calculator</div></div>
+          <div style="padding:20px;">
+            <p style="font-size:0.82rem;color:var(--text-dim);margin-bottom:14px;">Instant bracelet recipe builder, smart lowest-cost supplier selector, and wholesale margin calculator.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="/calculator" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">Open in New Tab ↗</a>
+              <button class="btn btn-outline btn-sm" onclick="goTo('calculator')">Open Here</button>
+            </div>
+          </div>
+        </div>
         <div class="panel">
           <div class="panel-header"><div class="panel-title">Quick Add Product</div></div>
           <div style="padding:20px;">
@@ -2589,8 +2648,20 @@ function closeSidebar() {
   if (backdrop) backdrop.classList.remove('open');
 }
 
-// ── Navigation ──────────────────────────────────────────────────────────────
-function goTo(page) {
+// ── Navigation & URL Routing ────────────────────────────────────────────────
+function handleCalculatorNav(e) {
+  // If user is already inside /calculator or #calculator in this tab, switch in-place
+  const curP = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  const curH = window.location.hash.replace(/^#+/, '').toLowerCase();
+  if (curP === 'calculator' || curP === 'calculator.html' || curH === 'calculator') {
+    e.preventDefault();
+    goTo('calculator', false);
+    switchCalcTab('builder');
+  }
+  // Otherwise, default link behavior will open /calculator in a separate tab!
+}
+
+function goTo(page, pushState = true) {
   closeSidebar();
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -2610,6 +2681,19 @@ function goTo(page) {
 
   const titles = { dashboard: 'Dashboard', products: 'Products', categories: 'Categories', stones: 'Stones & Crystals', orders: 'Orders', reviews: 'Customer Reviews', calculator: 'Bracelet Cost Calculator' };
   document.getElementById('topbar-title').textContent = titles[page] || page;
+  document.title = (titles[page] ? titles[page] + ' — ' : '') + 'GajananGems Admin';
+
+  if (pushState) {
+    const targetPath = (page === 'dashboard' ? '/' : '/' + page);
+    if (window.location.pathname !== targetPath) {
+      try {
+        history.pushState({ page }, '', targetPath);
+      } catch (err) {
+        window.location.hash = '#' + page;
+      }
+    }
+  }
+
   const actions = document.getElementById('topbar-actions');
   actions.innerHTML = '';
   if (page === 'products') {
@@ -2627,10 +2711,23 @@ function goTo(page) {
     actions.innerHTML = '<button class="btn btn-gold btn-sm" onclick="openReviewModal()">＋ Add Manual Review</button>';
     loadReviews();
   } else if (page === 'calculator') {
-    actions.innerHTML = '<button class="btn btn-gold btn-sm" onclick="switchCalcTab(\'builder\')">📿 New Bracelet</button>';
+    const isDedicatedTab = window.location.pathname.toLowerCase().includes('calculator') || window.location.hash.toLowerCase().includes('calculator');
+    actions.innerHTML = (isDedicatedTab ? '<a href="/" class="btn btn-outline btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="Go to Admin Panel">← Admin Panel</a> ' : '') + '<button class="btn btn-gold btn-sm" onclick="switchCalcTab(\'builder\')">📿 New Bracelet</button>';
+    
+    // Check if subtab parameter exists in URL
+    const params = new URLSearchParams(window.location.search);
+    const subTab = params.get('tab') || window.location.hash.replace('#', '');
+    if (['builder', 'recipes', 'prices', 'suppliers'].includes(subTab)) {
+      switchCalcTab(subTab);
+    }
     loadCalculatorData();
   }
 }
+
+window.addEventListener('popstate', (e) => {
+  const p = (e.state && e.state.page) ? e.state.page : (window.__getInitialPage ? window.__getInitialPage() : 'dashboard');
+  goTo(p, false);
+});
 
 
 // ── Toast (Centered Notifications) ───────────────────────────────────────────
@@ -3945,6 +4042,14 @@ function switchCalcTab(tab) {
     mobBar.style.display = (tab === 'builder') ? 'flex' : 'none';
   }
 
+  // Keep URL query parameter in sync when on /calculator
+  if (window.location.pathname.toLowerCase().includes('calculator')) {
+    const newUrl = '/calculator' + (tab === 'builder' ? '' : '?tab=' + tab);
+    try {
+      history.replaceState({ page: 'calculator', tab }, '', newUrl);
+    } catch(e) {}
+  }
+
   if (tab === 'recipes') renderSavedRecipes();
   else if (tab === 'prices') renderStonePricesTable();
   else if (tab === 'suppliers') renderSuppliersTable();
@@ -5109,10 +5214,26 @@ function initThemeBtn() {
 async function init() {
   buildExtraGrid();
   initThemeBtn();
-  await loadStats();
-  await loadCategories();
-  await loadStones();
-  loadCalculatorData();
+
+  const preStyle = document.getElementById('pre-route-style');
+  if (preStyle) preStyle.remove();
+
+  const initPage = (window.__INITIAL_PAGE__ || (window.__getInitialPage ? window.__getInitialPage() : 'dashboard'));
+  goTo(initPage, false);
+
+  if (initPage === 'calculator') {
+    // Prioritize loading calculator data immediately for snappy response
+    await loadCalculatorData();
+    loadStats();
+    loadCategories();
+    loadStones();
+  } else {
+    await loadStats();
+    await loadCategories();
+    await loadStones();
+    loadCalculatorData();
+  }
+
   try {
     const res = await fetch(API + '/api/reviews');
     const revs = await res.json();
