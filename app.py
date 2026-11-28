@@ -543,6 +543,516 @@ def delete_admin_review(review_id):
         return jsonify({"error": str(e)}), 500
 
 
+# ─── Suppliers ─────────────────────────────────────────────────────────────
+
+@app.route("/api/suppliers", methods=["GET"])
+def get_suppliers():
+    try:
+        res = supabase.table("suppliers").select("*").order("name", desc=False).execute()
+        return jsonify(res.data or [])
+    except Exception as e:
+        print(f"Error fetching suppliers: {e}")
+        return jsonify([]), 200
+
+@app.route("/api/suppliers", methods=["POST"])
+def create_supplier():
+    try:
+        data = request.json or {}
+        name = (data.get("name") or "").strip()
+        if not name:
+            return jsonify({"error": "Supplier name is required"}), 400
+        payload = {
+            "name": name,
+            "phone": (data.get("phone") or "").strip() or None,
+            "notes": (data.get("notes") or "").strip() or None,
+        }
+        res = supabase.table("suppliers").insert(payload).execute()
+        if not res.data:
+            return jsonify({"error": "Failed to create supplier"}), 500
+        return jsonify(res.data[0]), 201
+    except Exception as e:
+        print(f"Error creating supplier: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/suppliers/<int:supp_id>", methods=["PUT"])
+def update_supplier(supp_id):
+    try:
+        data = request.json or {}
+        payload = {}
+        if "name" in data:
+            name = str(data["name"]).strip()
+            if not name:
+                return jsonify({"error": "Name cannot be empty"}), 400
+            payload["name"] = name
+        if "phone" in data:
+            payload["phone"] = str(data["phone"]).strip() or None
+        if "notes" in data:
+            payload["notes"] = str(data["notes"]).strip() or None
+        if payload:
+            res = supabase.table("suppliers").update(payload).eq("id", supp_id).execute()
+            if not res.data:
+                return jsonify({"error": "Supplier not found"}), 404
+            return jsonify(res.data[0])
+        res = supabase.table("suppliers").select("*").eq("id", supp_id).single().execute()
+        return jsonify(res.data)
+    except Exception as e:
+        print(f"Error updating supplier: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/suppliers/<int:supp_id>", methods=["DELETE"])
+def delete_supplier(supp_id):
+    try:
+        supabase.table("suppliers").delete().eq("id", supp_id).execute()
+        return jsonify({"ok": True})
+    except Exception as e:
+        print(f"Error deleting supplier: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# ─── Stone Purchase Prices & Smart Recommendation ─────────────────────────
+
+def calculate_cost_per_bead(price, unit, quantity=1, bead_count=None):
+    price = float(price or 0)
+    quantity = float(quantity or 1)
+    if unit == "per_bead":
+        return round(price / max(quantity, 1), 4)
+    elif unit == "100_beads":
+        return round(price / (100.0 * max(quantity, 1)), 4)
+    elif unit in ("per_strand", "per_packet", "per_kg", "per_gram"):
+        if bead_count and float(bead_count) > 0:
+            return round(price / float(bead_count), 4)
+        return round(price / (100.0 * max(quantity, 1)), 4)
+    return round(price, 4)
+
+@app.route("/api/stone-prices", methods=["GET"])
+def get_stone_prices():
+    try:
+        stone_id = request.args.get("stone_id")
+        quality = request.args.get("quality")
+        active = request.args.get("active")
+        in_stock = request.args.get("in_stock")
+
+        query = supabase.table("stone_purchase_prices").select(
+            "*, stones(id, name, slug, image_url), suppliers(id, name, phone)"
+        )
+        if stone_id:
+            query = query.eq("stone_id", int(stone_id))
+        if quality:
+            query = query.eq("quality", quality)
+        if active is not None and active.lower() in ("true", "1"):
+            query = query.eq("is_active", True)
+        if in_stock is not None and in_stock.lower() in ("true", "1"):
+            query = query.eq("in_stock", True)
+
+        query = query.order("cost_per_bead", desc=False)
+        res = query.execute()
+        return jsonify(res.data or [])
+    except Exception as e:
+        print(f"Error fetching stone prices: {e}")
+        return jsonify([]), 200
+
+@app.route("/api/stone-prices", methods=["POST"])
+def create_stone_price():
+    try:
+        data = request.json or {}
+        stone_id = data.get("stone_id")
+        if not stone_id:
+            return jsonify({"error": "stone_id is required"}), 400
+        purchase_price = float(data.get("purchase_price") or 0)
+        purchase_unit = data.get("purchase_unit") or "100_beads"
+        purchase_quantity = float(data.get("purchase_quantity") or 1)
+        bead_count = int(data["bead_count"]) if data.get("bead_count") else None
+
+        cost_per_bead = float(data.get("cost_per_bead")) if data.get("cost_per_bead") is not None else calculate_cost_per_bead(
+            purchase_price, purchase_unit, purchase_quantity, bead_count
+        )
+
+        payload = {
+            "stone_id": int(stone_id),
+            "supplier_id": int(data["supplier_id"]) if data.get("supplier_id") else None,
+            "quality": (data.get("quality") or "Standard").strip(),
+            "purchase_price": purchase_price,
+            "purchase_unit": purchase_unit,
+            "purchase_quantity": purchase_quantity,
+            "bead_count": bead_count,
+            "cost_per_bead": cost_per_bead,
+            "purchase_date": data.get("purchase_date") or None,
+            "is_active": bool(data.get("is_active", True)),
+            "in_stock": bool(data.get("in_stock", True)),
+            "notes": (data.get("notes") or "").strip() or None,
+        }
+
+        res = supabase.table("stone_purchase_prices").insert(payload).execute()
+        if not res.data:
+            return jsonify({"error": "Failed to create price record"}), 500
+
+        full_res = (
+            supabase.table("stone_purchase_prices")
+            .select("*, stones(id, name, slug, image_url), suppliers(id, name, phone)")
+            .eq("id", res.data[0]["id"])
+            .single()
+            .execute()
+        )
+        return jsonify(full_res.data), 201
+    except Exception as e:
+        print(f"Error creating stone price: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/stone-prices/<int:price_id>", methods=["PUT"])
+def update_stone_price(price_id):
+    try:
+        data = request.json or {}
+        payload = {}
+        for field in ["stone_id", "supplier_id", "quality", "purchase_price", "purchase_unit", 
+                      "purchase_quantity", "bead_count", "cost_per_bead", "purchase_date", "is_active", "in_stock", "notes"]:
+            if field in data:
+                payload[field] = data[field]
+
+        if "purchase_price" in payload and payload["purchase_price"] is not None:
+            payload["purchase_price"] = float(payload["purchase_price"])
+        if "purchase_quantity" in payload and payload["purchase_quantity"] is not None:
+            payload["purchase_quantity"] = float(payload["purchase_quantity"])
+        if "bead_count" in payload:
+            payload["bead_count"] = int(payload["bead_count"]) if payload["bead_count"] else None
+
+        if "cost_per_bead" not in payload and "purchase_price" in payload:
+            unit = payload.get("purchase_unit") or data.get("purchase_unit") or "100_beads"
+            qty = payload.get("purchase_quantity") or data.get("purchase_quantity") or 1
+            bc = payload.get("bead_count")
+            payload["cost_per_bead"] = calculate_cost_per_bead(payload["purchase_price"], unit, qty, bc)
+
+        if payload:
+            supabase.table("stone_purchase_prices").update(payload).eq("id", price_id).execute()
+
+        full_res = (
+            supabase.table("stone_purchase_prices")
+            .select("*, stones(id, name, slug, image_url), suppliers(id, name, phone)")
+            .eq("id", price_id)
+            .single()
+            .execute()
+        )
+        return jsonify(full_res.data)
+    except Exception as e:
+        print(f"Error updating stone price: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/stone-prices/<int:price_id>", methods=["DELETE"])
+def delete_stone_price(price_id):
+    try:
+        supabase.table("stone_purchase_prices").delete().eq("id", price_id).execute()
+        return jsonify({"ok": True})
+    except Exception as e:
+        print(f"Error deleting stone price: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# ─── Bracelet Recipes ──────────────────────────────────────────────────────
+
+@app.route("/api/recipes", methods=["GET"])
+def get_recipes():
+    try:
+        res = (
+            supabase.table("bracelet_recipes")
+            .select("*, bracelet_recipe_items(*, stones(id, name, slug, image_url))")
+            .order("created_at", desc=True)
+            .execute()
+        )
+        return jsonify(res.data or [])
+    except Exception as e:
+        print(f"Error fetching recipes: {e}")
+        return jsonify([]), 200
+
+@app.route("/api/recipes/<int:recipe_id>", methods=["GET"])
+def get_recipe(recipe_id):
+    try:
+        res = (
+            supabase.table("bracelet_recipes")
+            .select("*, bracelet_recipe_items(*, stones(id, name, slug, image_url))")
+            .eq("id", recipe_id)
+            .single()
+            .execute()
+        )
+        if not res.data:
+            return jsonify({"error": "Recipe not found"}), 404
+        return jsonify(res.data)
+    except Exception as e:
+        print(f"Error fetching recipe: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/recipes", methods=["POST"])
+def create_recipe():
+    try:
+        data = request.json or {}
+        name = (data.get("name") or "").strip()
+        if not name:
+            return jsonify({"error": "Recipe name is required"}), 400
+
+        target_beads = int(data.get("target_beads") or 24)
+        items = data.get("items") or []
+        extra_costs = data.get("extra_costs") or {}
+        profit_margin_pct = float(data.get("profit_margin_pct") or 40.0)
+
+        # Compute costs
+        stone_cost = 0.0
+        for it in items:
+            bc = int(it.get("bead_count") or 1)
+            cpb = float(it.get("cost_per_bead") or 0)
+            stone_cost += (bc * cpb)
+
+        # Extra costs
+        string_cost = float(extra_costs.get("string") or 0)
+        labour_cost = float(extra_costs.get("labour") or 0)
+        packaging_cost = float(extra_costs.get("packaging") or 0)
+        accessories_cost = float(extra_costs.get("accessories") or 0)
+        wastage_pct = float(extra_costs.get("wastage_pct") or 0)
+        wastage_cost = round((stone_cost * (wastage_pct / 100.0)), 2)
+
+        extra_cost = round(string_cost + labour_cost + packaging_cost + accessories_cost + wastage_cost, 2)
+        total_cost = round(stone_cost + extra_cost, 2)
+
+        # Suggested price
+        margin_frac = min(max(profit_margin_pct / 100.0, 0), 0.95)
+        suggested_price = round(total_cost / max(1.0 - margin_frac, 0.05), 2) if total_cost > 0 else 0
+
+        recipe_payload = {
+            "name": name,
+            "category": data.get("category") or "Custom",
+            "target_beads": target_beads,
+            "extra_costs": extra_costs,
+            "stone_cost": round(stone_cost, 2),
+            "extra_cost": extra_cost,
+            "total_cost_per_piece": total_cost,
+            "suggested_price": suggested_price,
+            "profit_margin_pct": profit_margin_pct,
+            "notes": data.get("notes") or None,
+        }
+
+        res = supabase.table("bracelet_recipes").insert(recipe_payload).execute()
+        recipe = res.data[0]
+
+        # Insert items
+        if items:
+            item_rows = []
+            for idx, it in enumerate(items):
+                bc = int(it.get("bead_count") or 1)
+                cpb = float(it.get("cost_per_bead") or 0)
+                item_rows.append({
+                    "recipe_id": recipe["id"],
+                    "stone_id": int(it["stone_id"]),
+                    "price_record_id": int(it["price_record_id"]) if it.get("price_record_id") else None,
+                    "quality": it.get("quality") or "Standard",
+                    "supplier_name": it.get("supplier_name") or None,
+                    "bead_count": bc,
+                    "cost_per_bead": cpb,
+                    "total_cost": round(bc * cpb, 2),
+                    "sort_order": idx,
+                })
+            supabase.table("bracelet_recipe_items").insert(item_rows).execute()
+
+        full_res = (
+            supabase.table("bracelet_recipes")
+            .select("*, bracelet_recipe_items(*, stones(id, name, slug, image_url))")
+            .eq("id", recipe["id"])
+            .single()
+            .execute()
+        )
+        return jsonify(full_res.data), 201
+    except Exception as e:
+        print(f"Error creating recipe: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/recipes/<int:recipe_id>", methods=["PUT"])
+def update_recipe(recipe_id):
+    try:
+        data = request.json or {}
+        payload = {}
+        for field in ["name", "category", "target_beads", "extra_costs", "profit_margin_pct", "notes"]:
+            if field in data:
+                payload[field] = data[field]
+
+        items = data.get("items")
+        if items is not None:
+            # Recompute costs
+            stone_cost = 0.0
+            for it in items:
+                bc = int(it.get("bead_count") or 1)
+                cpb = float(it.get("cost_per_bead") or 0)
+                stone_cost += (bc * cpb)
+
+            extra_costs = payload.get("extra_costs") or data.get("extra_costs") or {}
+            string_cost = float(extra_costs.get("string") or 0)
+            labour_cost = float(extra_costs.get("labour") or 0)
+            packaging_cost = float(extra_costs.get("packaging") or 0)
+            accessories_cost = float(extra_costs.get("accessories") or 0)
+            wastage_pct = float(extra_costs.get("wastage_pct") or 0)
+            wastage_cost = round((stone_cost * (wastage_pct / 100.0)), 2)
+
+            extra_cost = round(string_cost + labour_cost + packaging_cost + accessories_cost + wastage_cost, 2)
+            total_cost = round(stone_cost + extra_cost, 2)
+            margin_pct = float(payload.get("profit_margin_pct") or data.get("profit_margin_pct") or 40.0)
+            margin_frac = min(max(margin_pct / 100.0, 0), 0.95)
+            suggested_price = round(total_cost / max(1.0 - margin_frac, 0.05), 2) if total_cost > 0 else 0
+
+            payload["stone_cost"] = round(stone_cost, 2)
+            payload["extra_cost"] = extra_cost
+            payload["total_cost_per_piece"] = total_cost
+            payload["suggested_price"] = suggested_price
+
+            # Replace items
+            supabase.table("bracelet_recipe_items").delete().eq("recipe_id", recipe_id).execute()
+            if items:
+                item_rows = []
+                for idx, it in enumerate(items):
+                    bc = int(it.get("bead_count") or 1)
+                    cpb = float(it.get("cost_per_bead") or 0)
+                    item_rows.append({
+                        "recipe_id": recipe_id,
+                        "stone_id": int(it["stone_id"]),
+                        "price_record_id": int(it["price_record_id"]) if it.get("price_record_id") else None,
+                        "quality": it.get("quality") or "Standard",
+                        "supplier_name": it.get("supplier_name") or None,
+                        "bead_count": bc,
+                        "cost_per_bead": cpb,
+                        "total_cost": round(bc * cpb, 2),
+                        "sort_order": idx,
+                    })
+                supabase.table("bracelet_recipe_items").insert(item_rows).execute()
+
+        payload["updated_at"] = "now()"
+        if payload:
+            supabase.table("bracelet_recipes").update(payload).eq("id", recipe_id).execute()
+
+        full_res = (
+            supabase.table("bracelet_recipes")
+            .select("*, bracelet_recipe_items(*, stones(id, name, slug, image_url))")
+            .eq("id", recipe_id)
+            .single()
+            .execute()
+        )
+        return jsonify(full_res.data)
+    except Exception as e:
+        print(f"Error updating recipe: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/recipes/<int:recipe_id>", methods=["DELETE"])
+def delete_recipe(recipe_id):
+    try:
+        supabase.table("bracelet_recipe_items").delete().eq("recipe_id", recipe_id).execute()
+        supabase.table("bracelet_recipes").delete().eq("id", recipe_id).execute()
+        return jsonify({"ok": True})
+    except Exception as e:
+        print(f"Error deleting recipe: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/recipes/<int:recipe_id>/recalculate", methods=["POST"])
+def recalculate_recipe(recipe_id):
+    try:
+        # Fetch current recipe
+        rec_res = (
+            supabase.table("bracelet_recipes")
+            .select("*, bracelet_recipe_items(*)")
+            .eq("id", recipe_id)
+            .single()
+            .execute()
+        )
+        if not rec_res.data:
+            return jsonify({"error": "Recipe not found"}), 404
+        recipe = rec_res.data
+        items = recipe.get("bracelet_recipe_items") or []
+
+        changes = []
+        new_stone_cost = 0.0
+
+        for it in items:
+            s_id = it.get("stone_id")
+            qual = it.get("quality")
+            old_cpb = float(it.get("cost_per_bead") or 0)
+            bc = int(it.get("bead_count") or 1)
+
+            # Query best active & in-stock price
+            price_res = (
+                supabase.table("stone_purchase_prices")
+                .select("*, suppliers(name)")
+                .eq("stone_id", s_id)
+                .eq("quality", qual)
+                .eq("is_active", True)
+                .eq("in_stock", True)
+                .order("cost_per_bead", desc=False)
+                .limit(1)
+                .execute()
+            )
+            if price_res.data and len(price_res.data) > 0:
+                best_price = price_res.data[0]
+                new_cpb = float(best_price.get("cost_per_bead") or 0)
+                supp_name = best_price.get("suppliers", {}).get("name") if best_price.get("suppliers") else None
+                price_rec_id = best_price.get("id")
+            else:
+                new_cpb = old_cpb
+                supp_name = it.get("supplier_name")
+                price_rec_id = it.get("price_record_id")
+
+            new_stone_cost += (bc * new_cpb)
+            changes.append({
+                "item_id": it.get("id"),
+                "stone_id": s_id,
+                "quality": qual,
+                "bead_count": bc,
+                "old_cost_per_bead": old_cpb,
+                "new_cost_per_bead": new_cpb,
+                "old_total": round(bc * old_cpb, 2),
+                "new_total": round(bc * new_cpb, 2),
+                "supplier_name": supp_name,
+                "price_record_id": price_rec_id,
+                "diff": round((new_cpb - old_cpb) * bc, 2),
+            })
+
+        extra_costs = recipe.get("extra_costs") or {}
+        string_cost = float(extra_costs.get("string") or 0)
+        labour_cost = float(extra_costs.get("labour") or 0)
+        packaging_cost = float(extra_costs.get("packaging") or 0)
+        accessories_cost = float(extra_costs.get("accessories") or 0)
+        wastage_pct = float(extra_costs.get("wastage_pct") or 0)
+        wastage_cost = round((new_stone_cost * (wastage_pct / 100.0)), 2)
+
+        new_extra_cost = round(string_cost + labour_cost + packaging_cost + accessories_cost + wastage_cost, 2)
+        new_total_cost = round(new_stone_cost + new_extra_cost, 2)
+        margin_pct = float(recipe.get("profit_margin_pct") or 40.0)
+        margin_frac = min(max(margin_pct / 100.0, 0), 0.95)
+        new_suggested_price = round(new_total_cost / max(1.0 - margin_frac, 0.05), 2) if new_total_cost > 0 else 0
+
+        req_body = request.json or {}
+        apply_update = bool(req_body.get("apply", False))
+        if apply_update:
+            supabase.table("bracelet_recipes").update({
+                "stone_cost": round(new_stone_cost, 2),
+                "extra_cost": new_extra_cost,
+                "total_cost_per_piece": new_total_cost,
+                "suggested_price": new_suggested_price,
+                "updated_at": "now()",
+            }).eq("id", recipe_id).execute()
+
+            for ch in changes:
+                supabase.table("bracelet_recipe_items").update({
+                    "cost_per_bead": ch["new_cost_per_bead"],
+                    "total_cost": ch["new_total"],
+                    "supplier_name": ch["supplier_name"],
+                    "price_record_id": ch["price_record_id"],
+                }).eq("id", ch["item_id"]).execute()
+
+        return jsonify({
+            "recipe_id": recipe_id,
+            "old_total_cost": float(recipe.get("total_cost_per_piece") or 0),
+            "new_total_cost": new_total_cost,
+            "cost_difference": round(new_total_cost - float(recipe.get("total_cost_per_piece") or 0), 2),
+            "new_suggested_price": new_suggested_price,
+            "applied": apply_update,
+            "item_changes": changes,
+        })
+    except Exception as e:
+        print(f"Error recalculating recipe: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 if __name__ == "__main__":
     os.makedirs("static", exist_ok=True)
-    app.run(debug=True, port=5000)
+    app.run(debug=True, host="0.0.0.0", port=5000)

@@ -4,10 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GajananGems — Admin</title>
+<script>
+  (function() {
+    const t = localStorage.getItem('admin-theme');
+    if (t === 'dark') {
+      document.documentElement.classList.add('dark-theme');
+    }
+  })();
+</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
   :root {
+    --bg: #f8fafc;
+    --bg2: #ffffff;
+    --bg3: #f1f5f9;
+    --border: #e2e8f0;
+    --gold: #b48325;
+    --gold-dim: #8a6419;
+    --gold-glow: rgba(180, 131, 37, 0.12);
+    --text: #0f172a;
+    --text-dim: #475569;
+    --text-muted: #94a3b8;
+    --emerald: #15803d;
+    --emerald-light: #16a34a;
+    --ruby: #b91c1c;
+    --ruby-light: #dc2626;
+    --sapphire: #1d4ed8;
+    --sapphire-light: #2563eb;
+    --radius: 10px;
+    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.04);
+  }
+
+  html.dark-theme, body.dark-theme {
     --bg: #0f0e0c;
     --bg2: #181611;
     --bg3: #211e18;
@@ -24,8 +55,8 @@
     --ruby-light: #c43d52;
     --sapphire: #1e3a6e;
     --sapphire-light: #4a7cbf;
-    --radius: 10px;
-    --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+    --shadow-sm: none;
+    --shadow-md: none;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -213,6 +244,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
+    box-shadow: var(--shadow-sm);
   }
 
   .panel-header {
@@ -248,10 +280,20 @@
 
   .btn-gold {
     background: var(--gold);
-    color: #0f0e0c;
+    color: #ffffff;
     border-color: var(--gold);
+    font-weight: 500;
   }
-  .btn-gold:hover { background: #e0bc5c; }
+  .btn-gold:hover { background: var(--gold-dim); }
+
+  html.dark-theme .btn-gold,
+  body.dark-theme .btn-gold {
+    color: #0f0e0c;
+  }
+  html.dark-theme .btn-gold:hover,
+  body.dark-theme .btn-gold:hover {
+    background: #e0bc5c;
+  }
 
   .btn-outline {
     background: transparent;
@@ -460,7 +502,7 @@
   input:focus, textarea:focus, select:focus { border-color: var(--gold-dim); }
   input::placeholder, textarea::placeholder { color: var(--text-muted); }
   textarea { resize: vertical; min-height: 80px; }
-  select option { background: var(--bg2); }
+  select option { background: var(--bg2); color: var(--text); }
 
   .toggle-wrap {
     display: flex;
@@ -644,6 +686,386 @@
   .confirm-text { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 22px; line-height: 1.5; }
   .confirm-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
+  /* ── Calculator Styles ── */
+  .calc-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .calc-tabs::-webkit-scrollbar { display: none; }
+  .calc-tab-btn {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .calc-tab-btn:hover {
+    color: var(--text);
+    border-color: var(--gold-dim);
+    background: var(--gold-glow);
+  }
+  .calc-tab-btn.active {
+    background: var(--gold);
+    color: #0f0e0c;
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+  .calc-tab-btn .badge {
+    background: rgba(0,0,0,0.25);
+    color: inherit;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+  .calc-tab-btn.active .badge {
+    background: rgba(0,0,0,0.3);
+    color: #0f0e0c;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .calc-stone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    margin-bottom: 14px;
+  }
+
+  .calc-stone-row {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    transition: all var(--transition);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .calc-stone-row:hover { border-color: var(--gold-dim); }
+
+  .calc-stone-row-main {
+    display: grid;
+    grid-template-columns: 2fr 2.2fr 130px 90px 36px;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .calc-mini-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .calc-field-stone select,
+  .calc-field-quality select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .calc-field-beads .stepper-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    height: 38px;
+  }
+
+  .calc-field-subtotal {
+    text-align: right;
+  }
+  .calc-field-subtotal .calc-row-subtotal {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 38px;
+  }
+
+  .calc-row-del-btn {
+    width: 36px;
+    height: 38px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ruby-light);
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .calc-row-del-btn:hover {
+    background: rgba(196, 61, 82, 0.12);
+    border-color: rgba(196, 61, 82, 0.25);
+  }
+
+  .calc-stone-row-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.78rem;
+  }
+
+  .calc-supp-badge {
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    flex-wrap: wrap;
+  }
+  .calc-supp-badge strong {
+    color: var(--text);
+  }
+  .calc-supp-badge.override {
+    color: var(--sapphire-light);
+  }
+
+  .calc-compare-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all var(--transition);
+  }
+  .calc-compare-btn:hover {
+    border-color: var(--gold-dim);
+    color: var(--gold);
+    background: var(--gold-glow);
+  }
+
+  .stepper-wrap {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .stepper-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition);
+    user-select: none;
+  }
+  .stepper-btn:hover { background: var(--bg3); color: var(--gold); }
+  .stepper-input {
+    width: 50px;
+    height: 38px;
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    color: var(--text);
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .calc-row-subtotal {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gold);
+    text-align: right;
+  }
+  .calc-row-subtotal-label {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .calc-summary-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: sticky;
+    top: 76px;
+  }
+  .calc-summary-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .calc-line-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    color: var(--text-dim);
+  }
+  .calc-line-item.total-line {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    padding-top: 10px;
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .calc-line-item.gold-line {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .calc-line-val {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .bulk-chip-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    margin-bottom: 14px;
+  }
+  .bulk-chip {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .bulk-chip:hover { border-color: var(--gold-dim); color: var(--text); }
+  .bulk-chip.active {
+    background: var(--gold-glow);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .mobile-calc-bar {
+    display: none;
+  }
+
+  .recipe-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .recipe-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: all var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .recipe-box:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-2px);
+  }
+  .recipe-box-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .recipe-box-cat {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  .compare-modal-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .compare-modal-table th, .compare-modal-table td {
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .compare-row-best {
+    background: var(--gold-glow);
+  }
+  .diff-badge-cheapest {
+    background: rgba(42, 107, 74, 0.2);
+    color: var(--emerald-light);
+    border: 1px solid var(--emerald);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .diff-badge-plus {
+    background: rgba(139, 38, 53, 0.2);
+    color: var(--ruby-light);
+    border: 1px solid var(--ruby);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+  }
+
   /* Mobile sidebar buttons base state */
   .mobile-menu-btn { display: none !important; }
   .mobile-sidebar-close { display: none !important; }
@@ -825,6 +1247,87 @@
     .confirm-actions .btn {
       width: 100%;
       justify-content: center;
+    }
+
+    /* Calculator on Mobile */
+    .calc-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .calc-stone-row {
+      position: relative;
+      padding-top: 10px;
+    }
+    .calc-stone-row-main {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .calc-field-stone {
+      grid-column: 1 / -1;
+      padding-right: 32px;
+    }
+    .calc-field-quality {
+      grid-column: 1 / -1;
+    }
+    .calc-field-beads {
+      grid-column: 1 / 2;
+    }
+    .calc-field-subtotal {
+      grid-column: 2 / 3;
+    }
+    .calc-row-del-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      height: 34px;
+      width: 34px;
+    }
+    .calc-stone-row-sub {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .mobile-calc-bar {
+      display: flex;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 120;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+    }
+    html.dark-theme .mobile-calc-bar,
+    body.dark-theme .mobile-calc-bar {
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.6);
+    }
+    .mobile-calc-bar-left {
+      display: flex;
+      flex-direction: column;
+    }
+    .mobile-calc-bar-cost {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .mobile-calc-bar-beads {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .mobile-calc-bar-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .mobile-calc-bar-actions .btn {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
+    #page-calculator {
+      padding-bottom: 74px;
     }
   }
 
@@ -1112,6 +1615,11 @@
       <span class="icon">⭐</span> Reviews
       <span class="badge" id="nav-review-count">—</span>
     </div>
+    <div class="nav-section-label">Manufacturing</div>
+    <div class="nav-item" onclick="goTo('calculator')">
+      <span class="icon">📿</span> Cost Calculator
+      <span class="badge" id="nav-recipe-count">—</span>
+    </div>
   </nav>
   <div class="sidebar-footer">Shubhanjali Store</div>
 </aside>
@@ -1121,7 +1629,10 @@
   <div class="topbar">
     <button class="btn btn-ghost btn-icon mobile-menu-btn" id="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
     <div class="topbar-title" id="topbar-title">Dashboard</div>
-    <div class="topbar-actions" id="topbar-actions"></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn btn-outline btn-sm" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle White/Dark Theme" style="padding:5px 12px;font-size:0.75rem;border-radius:20px;">☀️ White</button>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
   </div>
 
   <div class="content">
@@ -1284,9 +1795,465 @@
         </div>
       </div>
     </div>
+
+    <!-- 📿 Cost Calculator Page -->
+    <div class="page" id="page-calculator">
+      <!-- Tabs Navigation -->
+      <div class="calc-tabs">
+        <button class="calc-tab-btn active" id="calc-tab-btn-builder" onclick="switchCalcTab('builder')">📿 Calculator & Builder</button>
+        <button class="calc-tab-btn" id="calc-tab-btn-recipes" onclick="switchCalcTab('recipes')">📋 Saved Recipes <span class="badge" id="calc-recipe-count">0</span></button>
+        <button class="calc-tab-btn" id="calc-tab-btn-prices" onclick="switchCalcTab('prices')">🏷️ Stone Prices <span class="badge" id="calc-price-count">0</span></button>
+        <button class="calc-tab-btn" id="calc-tab-btn-suppliers" onclick="switchCalcTab('suppliers')">🏢 Suppliers <span class="badge" id="calc-supp-count">0</span></button>
+      </div>
+
+      <!-- Tab 1: Builder & Live Calculator -->
+      <div id="calc-tab-builder" class="calc-tab-content">
+        <div class="calc-grid">
+          <!-- Left Column: Inputs & Stone Composition -->
+          <div>
+            <!-- Recipe Basic Details -->
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-header">
+                <div class="panel-title">1. Bracelet Configuration</div>
+              </div>
+              <div style="padding:16px;">
+                <div style="display:flex;gap:16px;align-items:end;flex-wrap:wrap;">
+                  <div class="form-group" style="flex:1;min-width:180px;">
+                    <label>Bracelet Name *</label>
+                    <input type="text" id="calc-b-name" placeholder="e.g. Dhanyog Wealth Bracelet" value="Dhanyog Bracelet" oninput="onRecipeInfoChange()">
+                  </div>
+                  <div class="form-group" style="width:110px;">
+                    <label>Total Beads</label>
+                    <input type="number" id="calc-b-target-beads" value="24" min="1" max="108" inputmode="numeric" oninput="onRecipeInfoChange()">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stone Composition & Smart Suppliers -->
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-header" style="flex-wrap:wrap;gap:10px;">
+                <div class="panel-title" style="display:flex;align-items:center;gap:10px;">
+                  <span>2. Stone Composition</span>
+                  <span class="badge" id="calc-bead-status" style="font-size:0.75rem;padding:3px 10px;font-weight:600;background:var(--emerald);color:#fff;">0 / 24 Beads</span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-outline btn-sm" onclick="openStoneModal()" title="Add a new stone to catalog">＋ New Stone</button>
+                  <button class="btn btn-gold btn-sm" onclick="addStoneRow()">＋ Add Row</button>
+                </div>
+              </div>
+              <div style="padding:12px 16px;">
+                <div id="calc-stone-list" class="calc-stone-list">
+                  <!-- Dynamic Stone Rows rendered here -->
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="addStoneRow()" style="width:100%;justify-content:center;padding:10px;margin-top:4px;">＋ Add Another Stone</button>
+              </div>
+            </div>
+
+            <!-- Optional Additional Manufacturing Costs -->
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-header" onclick="toggleExtraCostsAccordion()" style="cursor:pointer;">
+                <div class="panel-title" style="display:flex;align-items:center;gap:8px;">
+                  <span>3. Additional Manufacturing Costs</span>
+                  <span id="calc-extra-cost-badge" class="badge">₹15.00</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="calc-extra-toggle-btn">▾</button>
+              </div>
+              <div id="calc-extra-costs-body" style="padding:16px;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Elastic / String (₹)</label>
+                    <input type="number" id="calc-cost-string" value="4" min="0" step="0.5" oninput="recalculateTotals()">
+                  </div>
+                  <div class="form-group">
+                    <label>Labour / Crafting (₹)</label>
+                    <input type="number" id="calc-cost-labour" value="6" min="0" step="0.5" oninput="recalculateTotals()">
+                  </div>
+                  <div class="form-group">
+                    <label>Pouch / Packaging (₹)</label>
+                    <input type="number" id="calc-cost-packaging" value="5" min="0" step="0.5" oninput="recalculateTotals()">
+                  </div>
+                  <div class="form-group">
+                    <label>Spacers / Accessories (₹)</label>
+                    <input type="number" id="calc-cost-accessories" value="0" min="0" step="0.5" oninput="recalculateTotals()">
+                  </div>
+                  <div class="form-group full">
+                    <label>Wastage / Breakage (% of Stone Cost)</label>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <input type="range" id="calc-cost-wastage" min="0" max="15" value="0" step="1" style="flex:1;" oninput="document.getElementById('calc-wastage-val').textContent = this.value + '%'; recalculateTotals();">
+                      <span id="calc-wastage-val" style="font-weight:600;min-width:40px;color:var(--gold);">0%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Sticky Summary & Bulk Profit Calculator -->
+          <div>
+            <div class="calc-summary-card">
+              <div class="calc-summary-title">
+                <span>Cost Breakdown</span>
+                <span id="calc-summary-bead-badge" class="badge">24 Beads</span>
+              </div>
+
+              <div class="calc-line-item">
+                <span>Raw Gemstone Cost</span>
+                <span class="calc-line-val" id="calc-sum-stone-cost">₹0.00</span>
+              </div>
+              <div class="calc-line-item">
+                <span>Additional Manufacturing</span>
+                <span class="calc-line-val" id="calc-sum-extra-cost">₹15.00</span>
+              </div>
+              <div class="calc-line-item total-line">
+                <span>Total Manufacturing Cost / Pc</span>
+                <span class="calc-line-val" id="calc-sum-total-cost" style="color:var(--gold);">₹15.00</span>
+              </div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:0.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;">Profit Margin</span>
+                  <span id="calc-margin-val" style="font-weight:600;color:var(--gold);">40%</span>
+                </div>
+                <input type="range" id="calc-margin-slider" min="10" max="80" value="40" step="5" style="width:100%;margin-bottom:12px;" oninput="document.getElementById('calc-margin-val').textContent = this.value + '%'; recalculateTotals();">
+                
+                <div class="calc-line-item gold-line" style="margin-bottom:4px;">
+                  <span>Suggested Selling Price</span>
+                  <span id="calc-sum-selling-price">₹25.00</span>
+                </div>
+                <div class="calc-line-item" style="font-size:0.8rem;color:var(--emerald-light);">
+                  <span>Projected Profit / Piece</span>
+                  <span class="calc-line-val" id="calc-sum-unit-profit" style="color:var(--emerald-light);">₹10.00</span>
+                </div>
+              </div>
+
+              <!-- Wholesale Bulk Tiers -->
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Wholesale Bulk Pricing (Tap to Select)</div>
+                <div class="bulk-chip-group">
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(1, this)">1 Pc</button>
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(10, this)">10</button>
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(25, this)">25</button>
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(50, this)">50</button>
+                  <button type="button" class="bulk-chip active" onclick="selectBulkQty(100, this)">100 Pcs</button>
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(250, this)">250</button>
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(500, this)">500</button>
+                  <button type="button" class="bulk-chip" onclick="selectBulkQty(1000, this)">1000</button>
+                </div>
+
+                <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.82rem;">
+                    <span style="color:var(--text-dim);">Total Production (<span id="calc-bulk-count-label">100</span> pcs):</span>
+                    <span style="font-weight:600;color:var(--text);" id="calc-bulk-cost">₹1,500</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.82rem;">
+                    <span style="color:var(--text-dim);">Wholesale Total Revenue:</span>
+                    <span style="font-weight:600;color:var(--gold);" id="calc-bulk-revenue">₹2,500</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;color:var(--emerald-light);">
+                    <span>Total Projected Profit:</span>
+                    <span id="calc-bulk-profit">₹1,000</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Main Actions -->
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-gold" onclick="saveCurrentRecipe()" style="width:100%;justify-content:center;padding:11px;">💾 Save Bracelet Recipe</button>
+                <button class="btn btn-outline" onclick="copyWhatsAppQuote()" style="width:100%;justify-content:center;padding:10px;">📋 Copy Quote for WhatsApp</button>
+                <button class="btn btn-ghost" onclick="resetCalculatorPrompt()" style="width:100%;justify-content:center;font-size:0.75rem;">🔄 Reset to Dhanyog Example</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Saved Recipes -->
+      <div id="calc-tab-recipes" class="calc-tab-content" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Saved Bracelet Recipes</div>
+            <div class="search-wrap">
+              <span class="icon">⌕</span>
+              <input class="search-input" type="text" id="recipe-search" placeholder="Search saved recipes…" oninput="filterRecipes()">
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="switchCalcTab('builder')">＋ New Bracelet</button>
+          </div>
+          <div style="padding:16px;">
+            <div id="recipes-card-grid" class="recipe-card-grid">
+              <!-- Rendered recipe cards -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Stone Prices -->
+      <div id="calc-tab-prices" class="calc-tab-content" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Stone Purchase Prices & Suppliers</div>
+            <div class="search-wrap">
+              <span class="icon">⌕</span>
+              <input class="search-input" type="text" id="price-search" placeholder="Search by stone name…" oninput="filterPriceRecords()">
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="openPriceModal()">＋ Add Purchase Price</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Gemstone</th>
+                  <th>Quality</th>
+                  <th>Supplier</th>
+                  <th>Purchase Price / Unit</th>
+                  <th>Cost / Bead</th>
+                  <th>In Stock</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="prices-tbody">
+                <tr class="loading-row"><td colspan="8">Loading price records…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Suppliers -->
+      <div id="calc-tab-suppliers" class="calc-tab-content" style="display:none;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Supplier Management</div>
+            <button class="btn btn-gold btn-sm" onclick="openSupplierModal()">＋ Add Supplier</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Supplier Name</th>
+                  <th>Phone / Contact</th>
+                  <th>Notes</th>
+                  <th>Added On</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="suppliers-tbody">
+                <tr class="loading-row"><td colspan="5">Loading suppliers…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Sticky Bottom Bar (visible only on <=768px in Calculator tab) -->
+      <div class="mobile-calc-bar" id="mobile-calc-bar">
+        <div class="mobile-calc-bar-left">
+          <div class="mobile-calc-bar-cost" id="m-calc-cost">₹105.00</div>
+          <div class="mobile-calc-bar-beads" id="m-calc-beads">24 / 24 Beads ✓</div>
+        </div>
+        <div class="mobile-calc-bar-actions">
+          <button class="btn btn-outline" onclick="copyWhatsAppQuote()" title="Copy quote">📋 Quote</button>
+          <button class="btn btn-gold" onclick="saveCurrentRecipe()">💾 Save</button>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
 
+
+<!-- Supplier Comparison & Override Modal -->
+<div class="modal-overlay" id="supplier-compare-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="compare-modal-title">Smart Supplier Price Comparison</div>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('supplier-compare-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:12px;" id="compare-modal-subtitle">
+        Comparing all available suppliers for Pyrite (AAA).
+      </p>
+      <div class="table-wrap">
+        <table class="compare-modal-table">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Purchase Rate</th>
+              <th>Cost / Bead</th>
+              <th>Difference</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="compare-modal-tbody">
+            <!-- Dynamic supplier rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('supplier-compare-modal')">Close</button>
+      <button class="btn btn-gold" id="compare-reset-btn" onclick="resetToBestSupplierFromModal()">Reset to Best Price</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Purchase Price Modal -->
+<div class="modal-overlay" id="price-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="price-modal-title">Add Stone Purchase Price</div>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('price-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-price-id">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Gemstone *</label>
+          <select id="price-stone-select">
+            <!-- Populated with all stones -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Supplier *</label>
+          <select id="price-supplier-select">
+            <!-- Populated with suppliers -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quality Grade *</label>
+          <select id="price-quality-select">
+            <option value="AAA">AAA (Top Grade)</option>
+            <option value="AA" selected>AA (Standard High)</option>
+            <option value="A">A (Commercial)</option>
+            <option value="Standard">Standard</option>
+            <option value="Premium">Premium</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Purchase Price (₹) *</label>
+          <input type="number" id="price-amount" placeholder="e.g. 500" min="0" step="0.5" oninput="updateModalCostPerBeadPreview()">
+        </div>
+        <div class="form-group">
+          <label>Purchase Unit *</label>
+          <select id="price-unit" onchange="onPriceUnitChange()">
+            <option value="100_beads" selected>Per 100 Beads</option>
+            <option value="per_bead">Per Single Bead</option>
+            <option value="per_strand">Per Strand (specify beads)</option>
+            <option value="per_kg">Per Kg / Gram (specify beads)</option>
+          </select>
+        </div>
+        <div class="form-group" id="price-bead-count-wrap" style="display:none;">
+          <label>Bead Count in Unit</label>
+          <input type="number" id="price-bead-count" placeholder="e.g. 48" min="1" oninput="updateModalCostPerBeadPreview()">
+        </div>
+        <div class="form-group">
+          <label>Calculated Cost / Bead</label>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--gold);padding-top:6px;" id="price-calculated-preview">₹0.0000</div>
+        </div>
+        <div class="form-group full">
+          <label>Stock & Availability</label>
+          <div style="display:flex;gap:20px;padding-top:4px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+              <input type="checkbox" id="price-in-stock" checked> In Stock (Available for Recommendations)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer;">
+              <input type="checkbox" id="price-is-active" checked> Active Record
+            </label>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Notes (Batch / Size / Quality notes)</label>
+          <input type="text" id="price-notes" placeholder="e.g. 8mm round natural beads">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('price-modal')">Cancel</button>
+      <button class="btn btn-gold" id="save-price-btn" onclick="saveStonePrice()">Save Price Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Supplier Modal -->
+<div class="modal-overlay" id="supplier-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="supplier-modal-title">Add Supplier</div>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('supplier-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-supplier-id">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Supplier / Wholesaler Name *</label>
+          <input type="text" id="supp-name" placeholder="e.g. Jaipur Gems Wholesalers">
+        </div>
+        <div class="form-group full">
+          <label>Phone / Contact</label>
+          <input type="text" id="supp-phone" placeholder="e.g. +91 98290 12345">
+        </div>
+        <div class="form-group full">
+          <label>Notes (Location, specialized stones, terms)</label>
+          <textarea id="supp-notes" placeholder="e.g. Surat market, specialist in Citrine and Pyrite"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('supplier-modal')">Cancel</button>
+      <button class="btn btn-gold" id="save-supp-btn" onclick="saveSupplier()">Save Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recalculate Recipe Preview Modal -->
+<div class="modal-overlay" id="recalc-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Recalculate Recipe with Current Prices</div>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('recalc-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.85rem;color:var(--text-dim);margin-bottom:14px;" id="recalc-modal-msg">
+        Checking current active supplier rates against saved recipe values...
+      </p>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Stone (Quality)</th>
+              <th>Beads</th>
+              <th>Previous Rate</th>
+              <th>Current Best Rate</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody id="recalc-modal-tbody">
+            <!-- Item changes -->
+          </tbody>
+        </table>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.9rem;">
+          <span>Previous Total Cost / Pc:</span>
+          <span id="recalc-old-cost" style="font-weight:600;">₹0.00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.95rem;">
+          <span>New Recalculated Cost / Pc:</span>
+          <span id="recalc-new-cost" style="font-weight:700;color:var(--gold);">₹0.00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span>Cost Difference:</span>
+          <span id="recalc-diff-badge" style="font-weight:600;">₹0.00</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('recalc-modal')">Cancel</button>
+      <button class="btn btn-gold" id="recalc-apply-btn" onclick="applyRecalculatedPrices()">Apply & Save New Prices</button>
+    </div>
+  </div>
+</div>
 
 <!-- Product Modal -->
 <div class="modal-overlay" id="product-modal">
@@ -1638,9 +2605,10 @@ function goTo(page) {
     else if (page === 'stones' && (text.includes('stone') || text.includes('crystal'))) n.classList.add('active');
     else if (page === 'orders' && text.includes('order')) n.classList.add('active');
     else if (page === 'reviews' && text.includes('review')) n.classList.add('active');
+    else if (page === 'calculator' && text.includes('calculator')) n.classList.add('active');
   });
 
-  const titles = { dashboard: 'Dashboard', products: 'Products', categories: 'Categories', stones: 'Stones & Crystals', orders: 'Orders', reviews: 'Customer Reviews' };
+  const titles = { dashboard: 'Dashboard', products: 'Products', categories: 'Categories', stones: 'Stones & Crystals', orders: 'Orders', reviews: 'Customer Reviews', calculator: 'Bracelet Cost Calculator' };
   document.getElementById('topbar-title').textContent = titles[page] || page;
   const actions = document.getElementById('topbar-actions');
   actions.innerHTML = '';
@@ -1658,6 +2626,9 @@ function goTo(page) {
   } else if (page === 'reviews') {
     actions.innerHTML = '<button class="btn btn-gold btn-sm" onclick="openReviewModal()">＋ Add Manual Review</button>';
     loadReviews();
+  } else if (page === 'calculator') {
+    actions.innerHTML = '<button class="btn btn-gold btn-sm" onclick="switchCalcTab(\'builder\')">📿 New Bracelet</button>';
+    loadCalculatorData();
   }
 }
 
@@ -2066,10 +3037,25 @@ async function saveStone() {
     const method = editingStoneId ? 'PUT' : 'POST';
     const res = await fetch(API + url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
     if (!res.ok) throw new Error(await res.text());
+    const savedData = await res.json().catch(() => null);
     toast(editingStoneId ? 'Stone updated' : 'Stone created');
     closeModal('stone-modal');
     await loadStones();
     await loadStats();
+    // Refresh calculator stones list
+    calcStones = stones || [];
+    // If a stone row was waiting for a new stone, auto-select it
+    if (window._pendingStoneRowIndex !== undefined && savedData?.id) {
+      const idx = window._pendingStoneRowIndex;
+      delete window._pendingStoneRowIndex;
+      if (calcRows[idx]) {
+        calcRows[idx].stoneId = savedData.id;
+        calcRows[idx].isOverride = false;
+        autoRecommendForIndex(idx);
+      }
+    } else {
+      renderCalcRows();
+    }
   } catch(e) {
     console.error('Error saving stone:', e);
     toast('Error: ' + e.message, 'error');
@@ -2933,12 +3919,1200 @@ function deleteReview(id) {
   );
 }
 
+// ── 📿 Gemstone Bracelet Cost Calculator Logic ────────────────────────────────
+let calcStones = [];
+let calcSuppliers = [];
+let calcPrices = [];
+let calcRecipes = [];
+let calcRows = [];
+let activeCompareIndex = null;
+let activeBulkQty = 100;
+let activeRecalcId = null;
+let editingRecipeId = null;
+let isExtraCostsOpen = true;
+
+function switchCalcTab(tab) {
+  document.querySelectorAll('.calc-tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.calc-tab-content').forEach(c => c.style.display = 'none');
+  const btn = document.getElementById('calc-tab-btn-' + tab);
+  const content = document.getElementById('calc-tab-' + tab);
+  if (btn) btn.classList.add('active');
+  if (content) content.style.display = 'block';
+
+  // Mobile bar visible only in builder tab
+  const mobBar = document.getElementById('mobile-calc-bar');
+  if (mobBar) {
+    mobBar.style.display = (tab === 'builder') ? 'flex' : 'none';
+  }
+
+  if (tab === 'recipes') renderSavedRecipes();
+  else if (tab === 'prices') renderStonePricesTable();
+  else if (tab === 'suppliers') renderSuppliersTable();
+}
+
+async function loadCalculatorData() {
+  try {
+    // 1. Stones
+    if (!stones || !stones.length) {
+      const sRes = await fetch(API + '/api/stones');
+      stones = await sRes.json();
+    }
+    calcStones = stones || [];
+
+    // 2. Suppliers
+    const suppRes = await fetch(API + '/api/suppliers');
+    calcSuppliers = await suppRes.json();
+    if (!Array.isArray(calcSuppliers)) calcSuppliers = [];
+
+    // 3. Stone Prices
+    const pRes = await fetch(API + '/api/stone-prices');
+    calcPrices = await pRes.json();
+    if (!Array.isArray(calcPrices)) calcPrices = [];
+
+    // 4. Recipes
+    const rRes = await fetch(API + '/api/recipes');
+    calcRecipes = await rRes.json();
+    if (!Array.isArray(calcRecipes)) calcRecipes = [];
+
+    // Update badges
+    const rBadge = document.getElementById('nav-recipe-count');
+    if (rBadge) rBadge.textContent = calcRecipes.length || '0';
+    const cRBadge = document.getElementById('calc-recipe-count');
+    if (cRBadge) cRBadge.textContent = calcRecipes.length || '0';
+    const cPBadge = document.getElementById('calc-price-count');
+    if (cPBadge) cPBadge.textContent = calcPrices.length || '0';
+    const cSBadge = document.getElementById('calc-supp-count');
+    if (cSBadge) cSBadge.textContent = calcSuppliers.length || '0';
+
+    // If builder rows are empty, initialize with Dhanyog verification example
+    if (!calcRows || !calcRows.length) {
+      initDhanyogExample();
+    } else {
+      renderCalcRows();
+      recalculateTotals();
+    }
+  } catch (err) {
+    console.error('Error loading calculator data:', err);
+  }
+}
+
+function initDhanyogExample() {
+  document.getElementById('calc-b-name').value = 'Dhanyog Bracelet';
+  document.getElementById('calc-b-target-beads').value = 24;
+  document.getElementById('calc-cost-string').value = 4;
+  document.getElementById('calc-cost-labour').value = 6;
+  document.getElementById('calc-cost-packaging').value = 5;
+  document.getElementById('calc-cost-accessories').value = 0;
+  document.getElementById('calc-cost-wastage').value = 0;
+  document.getElementById('calc-wastage-val').textContent = '0%';
+  document.getElementById('calc-margin-slider').value = 40;
+  document.getElementById('calc-margin-val').textContent = '40%';
+  editingRecipeId = null;
+
+  // 6 stones for Dhanyog Bracelet. Fallback rates from real CSV data (Rahi Gems line rates / 100):
+  // Pyrite AAA: Rahi=1.85, Ankit=1.70  → best=1.70
+  // Citrine AAA: Rahi=4.00, Jaipur=3.36, Ankit=2.60 → best=2.60
+  // Green Aventurine AA: Rahi=1.28, Ankit=0.85 → best=0.85
+  // Tiger Eye AA: Rahi=1.05, Glass=0.97 → best=0.97
+  // Clear Quartz AA: Rahi=2.50, Ankit=2.35 → best=2.35
+  // Green Jade AA: Rahi=1.10 → best=1.10
+  const defaultStones = [
+    { name: 'Pyrite',           qual: 'AAA', count: 4, fallbackRate: 1.70 },
+    { name: 'Citrine',          qual: 'AAA', count: 4, fallbackRate: 2.60 },
+    { name: 'Green Aventurine', qual: 'AA',  count: 4, fallbackRate: 0.85 },
+    { name: 'Tiger Eye',        qual: 'AA',  count: 4, fallbackRate: 0.97 },
+    { name: 'Clear Quartz',     qual: 'AA',  count: 4, fallbackRate: 2.35 },
+    { name: 'Green Jade',       qual: 'AA',  count: 4, fallbackRate: 1.10 },
+  ];
+
+  calcRows = [];
+  defaultStones.forEach(def => {
+    // Find stone ID in calcStones
+    const foundStone = calcStones.find(s => s.name.toLowerCase().includes(def.name.toLowerCase()));
+    const stoneId = foundStone ? foundStone.id : (calcStones[0]?.id || 1);
+    
+    // Auto-select best supplier
+    const bestPrice = findBestSupplierRecord(stoneId, def.qual);
+    calcRows.push({
+      stoneId: stoneId,
+      quality: def.qual,
+      beadCount: def.count,
+      priceRecordId: bestPrice ? bestPrice.id : null,
+      supplierName: bestPrice?.suppliers?.name || (bestPrice?.supplier_id ? `Supplier #${bestPrice.supplier_id}` : 'Supplier A'),
+      costPerBead: bestPrice ? parseFloat(bestPrice.cost_per_bead) : def.fallbackRate,
+      isOverride: false
+    });
+  });
+
+  renderCalcRows();
+  recalculateTotals();
+}
+
+function findBestSupplierRecord(stoneId, quality) {
+  if (!stoneId) return null;
+  // Apples-to-Apples quality comparison: matching stone_id and exact quality
+  let matching = calcPrices.filter(p => p.stone_id == stoneId && p.quality === quality && p.is_active && p.in_stock);
+  if (!matching.length) {
+    // Fallback: search active even if temporarily out of stock
+    matching = calcPrices.filter(p => p.stone_id == stoneId && p.quality === quality && p.is_active);
+  }
+  if (!matching.length) {
+    // Fallback to any quality for this stone if exact quality not yet priced
+    matching = calcPrices.filter(p => p.stone_id == stoneId && p.is_active);
+  }
+  if (!matching.length) return null;
+
+  // Auto-sort by lowest cost per bead
+  matching.sort((a, b) => parseFloat(a.cost_per_bead) - parseFloat(b.cost_per_bead));
+  return matching[0];
+}
+
+function addStoneRow() {
+  const firstStoneId = calcStones[0]?.id || '';
+  const defQual = 'AA';
+  const best = findBestSupplierRecord(firstStoneId, defQual);
+  calcRows.push({
+    stoneId: firstStoneId,
+    quality: defQual,
+    beadCount: 4,
+    priceRecordId: best ? best.id : null,
+    supplierName: best?.suppliers?.name || (best?.supplier_id ? `Supplier #${best.supplier_id}` : 'Best Supplier'),
+    costPerBead: best ? parseFloat(best.cost_per_bead) : 3.0,
+    isOverride: false
+  });
+  renderCalcRows();
+  recalculateTotals();
+}
+
+function removeStoneRow(index) {
+  if (calcRows.length <= 1) {
+    toast('Bracelet must have at least one gemstone type', 'error');
+    return;
+  }
+  calcRows.splice(index, 1);
+  renderCalcRows();
+  recalculateTotals();
+}
+
+function onStoneSelect(index, stoneId) {
+  calcRows[index].stoneId = parseInt(stoneId);
+  calcRows[index].isOverride = false;
+  autoRecommendForIndex(index);
+}
+
+// New stone select that handles the "＋ New Stone…" option
+function onStoneSelectNew(index, stoneId) {
+  if (stoneId === '__new__') {
+    // Store which row triggered this, then open stone modal
+    window._pendingStoneRowIndex = index;
+    openStoneModal();
+    return;
+  }
+  calcRows[index].stoneId = parseInt(stoneId);
+  calcRows[index].isOverride = false;
+  autoRecommendForIndex(index);
+}
+
+function onQualitySelect(index, quality) {
+  calcRows[index].quality = quality;
+  calcRows[index].isOverride = false;
+  autoRecommendForIndex(index);
+}
+
+function autoRecommendForIndex(index) {
+  const row = calcRows[index];
+  const best = findBestSupplierRecord(row.stoneId, row.quality);
+  if (best) {
+    row.priceRecordId = best.id;
+    row.costPerBead = parseFloat(best.cost_per_bead);
+    row.supplierName = best.suppliers?.name || `Supplier #${best.supplier_id}`;
+    row.isOverride = false;
+  }
+  renderCalcRows();
+  recalculateTotals();
+}
+
+function changeBeadCount(index, delta) {
+  const cur = parseInt(calcRows[index].beadCount) || 1;
+  const next = Math.max(1, cur + delta);
+  calcRows[index].beadCount = next;
+  renderCalcRows();
+  recalculateTotals();
+}
+
+function setBeadCount(index, val) {
+  const num = parseInt(val) || 1;
+  calcRows[index].beadCount = Math.max(1, num);
+  recalculateTotals();
+  const subEl = document.getElementById(`subtotal-${index}`);
+  if (subEl) {
+    const cost = calcRows[index].beadCount * calcRows[index].costPerBead;
+    subEl.textContent = '₹' + cost.toFixed(2);
+  }
+}
+
+function renderCalcRows() {
+  const container = document.getElementById('calc-stone-list');
+  if (!container) return;
+
+  if (!calcRows.length) {
+    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:0.85rem;">No stones added yet. Tap <strong>＋ Add Row</strong> to start.</div>';
+    return;
+  }
+
+  // Build stone options once
+  const stoneOptions = calcStones.map(s =>
+    `<option value="${s.id}">${s.name}</option>`
+  ).join('') + `<option value="__new__">＋ New Stone…</option>`;
+
+  container.innerHTML = calcRows.map((row, idx) => {
+    const subtotal = (row.beadCount * row.costPerBead).toFixed(2);
+    const rateDisplay = '₹' + parseFloat(row.costPerBead).toFixed(2) + '/bead';
+
+    // Build quality options dynamically from saved prices for this stone
+    const stoneQualities = [...new Set(
+      calcPrices
+        .filter(p => p.stone_id == row.stoneId && p.is_active)
+        .map(p => p.quality)
+    )];
+    // Always include current quality even if not in prices
+    if (!stoneQualities.includes(row.quality)) stoneQualities.unshift(row.quality);
+    // Sort by standard grade order
+    const gradeOrder = ['AAA','AA','A','Premium','Standard'];
+    stoneQualities.sort((a,b) => {
+      const ai = gradeOrder.indexOf(a); const bi = gradeOrder.indexOf(b);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+
+    // If no prices at all for this stone, show all standard grades
+    const qualityOpts = (stoneQualities.length > 1 || calcPrices.some(p => p.stone_id == row.stoneId && p.is_active))
+      ? stoneQualities.map(q => {
+          const best = calcPrices.filter(p => p.stone_id == row.stoneId && p.quality === q && p.is_active)
+                                  .sort((a,b) => parseFloat(a.cost_per_bead) - parseFloat(b.cost_per_bead))[0];
+          const rateHint = best ? ` — ₹${parseFloat(best.cost_per_bead).toFixed(2)}/bead` : '';
+          return `<option value="${q}" ${q === row.quality ? 'selected' : ''}>${q}${rateHint}</option>`;
+        }).join('')
+      : ['AAA','AA','A','Premium','Standard'].map(q =>
+          `<option value="${q}" ${q === row.quality ? 'selected' : ''}>${q}</option>`
+        ).join('');
+
+    // Supplier row info
+    const compCount = calcPrices.filter(p => p.stone_id == row.stoneId && p.quality === row.quality && p.is_active).length;
+    const compareLabel = compCount > 1 ? `Compare (${compCount}) ▾` : 'Suppliers ▾';
+    const suppLabel = row.isOverride ? 'Manual' : '⭐ Best';
+
+    return `
+      <div class="calc-stone-row">
+        <div class="calc-stone-row-main">
+          <div class="calc-field-stone">
+            <span class="calc-mini-label">Stone</span>
+            <select style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:9px 10px;font-size:0.85rem;width:100%;font-family:'Inter',sans-serif;" onchange="onStoneSelectNew(${idx}, this.value)">
+              ${calcStones.map(s => `<option value="${s.id}" ${s.id == row.stoneId ? 'selected' : ''}>${s.name}</option>`).join('')}
+              <option value="__new__">＋ New Stone…</option>
+            </select>
+          </div>
+          <div class="calc-field-quality">
+            <span class="calc-mini-label">Quality</span>
+            <select style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:9px 10px;font-size:0.85rem;width:100%;font-family:'Inter',sans-serif;" onchange="onQualitySelect(${idx}, this.value)">
+              ${qualityOpts}
+            </select>
+          </div>
+          <div class="calc-field-beads">
+            <span class="calc-mini-label">Beads</span>
+            <div class="stepper-wrap" style="height:40px;">
+              <button type="button" class="stepper-btn" onclick="changeBeadCount(${idx}, -1)">−</button>
+              <input type="number" class="stepper-input" min="1" max="108" inputmode="numeric" value="${row.beadCount}" oninput="setBeadCount(${idx}, this.value)">
+              <button type="button" class="stepper-btn" onclick="changeBeadCount(${idx}, 1)">＋</button>
+            </div>
+          </div>
+          <div class="calc-field-subtotal">
+            <span class="calc-mini-label">Subtotal</span>
+            <div class="calc-row-subtotal" id="subtotal-${idx}">₹${subtotal}</div>
+          </div>
+          <button type="button" class="calc-row-del-btn" onclick="removeStoneRow(${idx})" title="Remove stone">✕</button>
+        </div>
+        <div class="calc-stone-row-sub">
+          <span class="calc-supp-badge ${row.isOverride ? 'override' : ''}">
+            <span style="font-size:0.68rem;font-weight:600;padding:1px 5px;border-radius:3px;background:var(--gold-glow);color:var(--gold);border:1px solid var(--gold-dim);">${suppLabel}</span>
+            <strong>${row.supplierName || 'Auto-Selected'}</strong>
+            <span style="color:var(--gold);font-weight:600;">${rateDisplay}</span>
+          </span>
+          <button type="button" class="calc-compare-btn" onclick="openSupplierCompareModal(${idx})">${compareLabel}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openSupplierCompareModal(rowIndex) {
+  activeCompareIndex = rowIndex;
+  const row = calcRows[rowIndex];
+  const stone = calcStones.find(s => s.id == row.stoneId);
+  const stoneName = stone ? stone.name : 'Gemstone';
+
+  document.getElementById('compare-modal-title').textContent = `Supplier Rates: ${stoneName} (${row.quality})`;
+  document.getElementById('compare-modal-subtitle').textContent = 
+    `Comparing verified supplier prices for exact quality (${row.quality}). Lowest cost per bead is auto-recommended.`;
+
+  // Find all price records for this stone and quality
+  const matching = calcPrices.filter(p => p.stone_id == row.stoneId && p.quality === row.quality && p.is_active);
+  matching.sort((a, b) => parseFloat(a.cost_per_bead) - parseFloat(b.cost_per_bead));
+
+  const tbody = document.getElementById('compare-modal-tbody');
+  if (!matching.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">
+      No specific purchase prices registered for ${stoneName} (${row.quality}). Using estimated rate ₹${row.costPerBead.toFixed(2)}/bead.<br>
+      <button class="btn btn-gold btn-sm" style="margin-top:10px;" onclick="closeModal('supplier-compare-modal'); switchCalcTab('prices'); openPriceModal();">＋ Add Price Record</button>
+    </td></tr>`;
+  } else {
+    const lowestRate = parseFloat(matching[0].cost_per_bead);
+
+    tbody.innerHTML = matching.map((rec, i) => {
+      const cpb = parseFloat(rec.cost_per_bead);
+      const isLowest = (i === 0) || (Math.abs(cpb - lowestRate) < 0.0001);
+      const isSelected = row.priceRecordId == rec.id || (!row.priceRecordId && isLowest);
+      const diff = cpb - lowestRate;
+      const diffText = isLowest 
+        ? '<span class="diff-badge-cheapest">⭐ Cheapest</span>' 
+        : `<span class="diff-badge-plus">+₹${diff.toFixed(2)} (+${Math.round((diff/lowestRate)*100)}%)</span>`;
+      const stockBadge = rec.in_stock 
+        ? '<span style="color:var(--emerald-light);font-size:0.75rem;">● In Stock</span>' 
+        : '<span style="color:var(--ruby-light);font-size:0.75rem;">○ Out of Stock</span>';
+
+      return `
+        <tr class="${isSelected ? 'compare-row-best' : ''}">
+          <td>
+            <strong>${rec.suppliers?.name || `Supplier #${rec.supplier_id}`}</strong>
+            ${isSelected ? '<span style="font-size:0.65rem;color:var(--gold);margin-left:6px;">(Selected)</span>' : ''}
+          </td>
+          <td>₹${parseFloat(rec.purchase_price).toFixed(0)} / ${rec.purchase_unit.replace('_', ' ')}</td>
+          <td style="font-weight:600;color:var(--gold);">₹${cpb.toFixed(2)}</td>
+          <td>${diffText}</td>
+          <td>${stockBadge}</td>
+          <td>
+            <button class="btn ${isSelected ? 'btn-gold' : 'btn-outline'} btn-sm" 
+              onclick="selectSupplierOverride(${rec.id}, '${(rec.suppliers?.name || 'Supplier').replace(/'/g, "\\'")}', ${cpb})">
+              ${isSelected ? 'Active' : 'Select'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  openModal('supplier-compare-modal');
+}
+
+function selectSupplierOverride(priceId, suppName, costPerBead) {
+  if (activeCompareIndex === null) return;
+  const row = calcRows[activeCompareIndex];
+  row.priceRecordId = priceId;
+  row.supplierName = suppName;
+  row.costPerBead = parseFloat(costPerBead);
+  row.isOverride = true;
+
+  closeModal('supplier-compare-modal');
+  renderCalcRows();
+  recalculateTotals();
+  toast(`Selected ${suppName} (₹${costPerBead.toFixed(2)}/bead)`);
+}
+
+function resetToBestSupplierFromModal() {
+  if (activeCompareIndex === null) return;
+  calcRows[activeCompareIndex].isOverride = false;
+  autoRecommendForIndex(activeCompareIndex);
+  closeModal('supplier-compare-modal');
+  toast('Reset to lowest market supplier price');
+}
+
+function toggleExtraCostsAccordion() {
+  isExtraCostsOpen = !isExtraCostsOpen;
+  const body = document.getElementById('calc-extra-costs-body');
+  const btn = document.getElementById('calc-extra-toggle-btn');
+  if (body) body.style.display = isExtraCostsOpen ? 'block' : 'none';
+  if (btn) btn.textContent = isExtraCostsOpen ? '▾' : '▸';
+}
+
+function setTargetBeads(beads) {
+  document.getElementById('calc-b-target-beads').value = beads;
+  recalculateTotals();
+}
+
+function onRecipeInfoChange() {
+  recalculateTotals();
+}
+
+function recalculateTotals() {
+  // 1. Total beads
+  let totalBeads = 0;
+  let stoneCost = 0.0;
+
+  calcRows.forEach(row => {
+    const count = parseInt(row.beadCount) || 0;
+    const rate = parseFloat(row.costPerBead) || 0;
+    totalBeads += count;
+    stoneCost += (count * rate);
+  });
+
+  const targetBeads = parseInt(document.getElementById('calc-b-target-beads')?.value) || 24;
+
+  // Bead counter badge
+  const statusBadge = document.getElementById('calc-bead-status');
+  if (statusBadge) {
+    statusBadge.textContent = `${totalBeads} / ${targetBeads} Beads`;
+    if (totalBeads === targetBeads) {
+      statusBadge.style.background = 'var(--emerald)';
+      statusBadge.style.color = '#fff';
+      statusBadge.textContent = `${totalBeads} / ${targetBeads} Beads ✓`;
+    } else if (totalBeads > targetBeads) {
+      statusBadge.style.background = 'var(--ruby)';
+      statusBadge.style.color = '#fff';
+    } else {
+      statusBadge.style.background = 'var(--bg3)';
+      statusBadge.style.color = 'var(--text-dim)';
+    }
+  }
+
+  const summaryBead = document.getElementById('calc-summary-bead-badge');
+  if (summaryBead) summaryBead.textContent = `${totalBeads} Beads`;
+
+  // 2. Extra Costs
+  const stringCost = parseFloat(document.getElementById('calc-cost-string')?.value) || 0;
+  const labourCost = parseFloat(document.getElementById('calc-cost-labour')?.value) || 0;
+  const pkgCost = parseFloat(document.getElementById('calc-cost-packaging')?.value) || 0;
+  const accCost = parseFloat(document.getElementById('calc-cost-accessories')?.value) || 0;
+  const wastagePct = parseFloat(document.getElementById('calc-cost-wastage')?.value) || 0;
+  const wastageCost = stoneCost * (wastagePct / 100.0);
+
+  const extraCost = stringCost + labourCost + pkgCost + accCost + wastageCost;
+  const totalUnitCost = stoneCost + extraCost;
+
+  // 3. Margin & Selling Price
+  const marginPct = parseFloat(document.getElementById('calc-margin-slider')?.value) || 40;
+  const marginFrac = Math.min(Math.max(marginPct / 100.0, 0), 0.95);
+  const suggestedPrice = totalUnitCost > 0 ? (totalUnitCost / (1.0 - marginFrac)) : 0;
+  const unitProfit = suggestedPrice - totalUnitCost;
+
+  // 4. Update Summary UI
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('calc-sum-stone-cost', '₹' + stoneCost.toFixed(2));
+  setTxt('calc-sum-extra-cost', '₹' + extraCost.toFixed(2));
+  setTxt('calc-extra-cost-badge', '₹' + extraCost.toFixed(2));
+  setTxt('calc-sum-total-cost', '₹' + totalUnitCost.toFixed(2));
+  setTxt('calc-sum-selling-price', '₹' + suggestedPrice.toFixed(2));
+  setTxt('calc-sum-unit-profit', '₹' + unitProfit.toFixed(2));
+
+  // 5. Bulk Tiers
+  const bulkCost = totalUnitCost * activeBulkQty;
+  const bulkRevenue = suggestedPrice * activeBulkQty;
+  const bulkProfit = bulkRevenue - bulkCost;
+
+  setTxt('calc-bulk-count-label', activeBulkQty);
+  setTxt('calc-bulk-cost', '₹' + Math.round(bulkCost).toLocaleString('en-IN'));
+  setTxt('calc-bulk-revenue', '₹' + Math.round(bulkRevenue).toLocaleString('en-IN'));
+  setTxt('calc-bulk-profit', '₹' + Math.round(bulkProfit).toLocaleString('en-IN'));
+
+  // 6. Mobile Bar
+  setTxt('m-calc-cost', '₹' + totalUnitCost.toFixed(2));
+  setTxt('m-calc-beads', `${totalBeads} / ${targetBeads} Beads` + (totalBeads === targetBeads ? ' ✓' : ''));
+}
+
+function selectBulkQty(qty, btn) {
+  activeBulkQty = parseInt(qty) || 100;
+  document.querySelectorAll('.bulk-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  recalculateTotals();
+}
+
+async function saveCurrentRecipe() {
+  const name = (document.getElementById('calc-b-name')?.value || '').trim();
+  if (!name) {
+    toast('Please enter a bracelet recipe name', 'error');
+    return;
+  }
+  if (!calcRows || !calcRows.length) {
+    toast('Add at least one stone to save the recipe', 'error');
+    return;
+  }
+
+  const category = document.getElementById('calc-b-category')?.value || 'Custom';
+  const targetBeads = parseInt(document.getElementById('calc-b-target-beads')?.value) || 24;
+  const stringCost = parseFloat(document.getElementById('calc-cost-string')?.value) || 0;
+  const labourCost = parseFloat(document.getElementById('calc-cost-labour')?.value) || 0;
+  const pkgCost = parseFloat(document.getElementById('calc-cost-packaging')?.value) || 0;
+  const accCost = parseFloat(document.getElementById('calc-cost-accessories')?.value) || 0;
+  const wastagePct = parseFloat(document.getElementById('calc-cost-wastage')?.value) || 0;
+  const marginPct = parseFloat(document.getElementById('calc-margin-slider')?.value) || 40;
+
+  const payload = {
+    name: name,
+    category: category,
+    target_beads: targetBeads,
+    extra_costs: {
+      string: stringCost,
+      labour: labourCost,
+      packaging: pkgCost,
+      accessories: accCost,
+      wastage_pct: wastagePct
+    },
+    profit_margin_pct: marginPct,
+    items: calcRows.map(r => ({
+      stone_id: r.stoneId,
+      price_record_id: r.priceRecordId,
+      quality: r.quality,
+      supplier_name: r.supplierName,
+      bead_count: r.beadCount,
+      cost_per_bead: r.costPerBead
+    }))
+  };
+
+  try {
+    const url = editingRecipeId ? (API + `/api/recipes/${editingRecipeId}`) : (API + '/api/recipes');
+    const method = editingRecipeId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      editingRecipeId = data.id;
+      toast(`Recipe "${data.name}" saved successfully!`);
+      // Refresh recipes in background
+      const rRes = await fetch(API + '/api/recipes');
+      calcRecipes = await rRes.json();
+      const rBadge = document.getElementById('nav-recipe-count');
+      if (rBadge) rBadge.textContent = calcRecipes.length || '0';
+      const cRBadge = document.getElementById('calc-recipe-count');
+      if (cRBadge) cRBadge.textContent = calcRecipes.length || '0';
+    } else {
+      toast(data.error || 'Failed to save recipe', 'error');
+    }
+  } catch (err) {
+    console.error('Error saving recipe:', err);
+    toast('Network error saving recipe', 'error');
+  }
+}
+
+function resetCalculatorPrompt() {
+  confirm('Reset Calculator', 'Are you sure you want to reset to the Dhanyog test configuration?', () => {
+    initDhanyogExample();
+    toast('Calculator reset to Dhanyog example');
+  }, 'Reset', 'Cancel');
+}
+
+function copyWhatsAppQuote() {
+  const name = document.getElementById('calc-b-name')?.value || 'Custom Bracelet';
+  const targetBeads = document.getElementById('calc-b-target-beads')?.value || '24';
+  const unitCost = document.getElementById('calc-sum-total-cost')?.textContent || '₹0';
+  const unitPrice = document.getElementById('calc-sum-selling-price')?.textContent || '₹0';
+  const bulkCost = document.getElementById('calc-bulk-cost')?.textContent || '₹0';
+  const bulkPrice = document.getElementById('calc-bulk-revenue')?.textContent || '₹0';
+
+  let stonesTxt = '';
+  calcRows.forEach(r => {
+    const st = calcStones.find(s => s.id == r.stoneId);
+    const sName = st ? st.name : 'Stone';
+    stonesTxt += `🔹 ${sName} (${r.quality}) × ${r.beadCount} beads\n`;
+  });
+
+  const text = `💎 *CAMBAY CRYSTAL / GAJANANGEMS*
+📿 *${name}* (${targetBeads} Beads)
+━━━━━━━━━━━━━━━━━━━━
+${stonesTxt}━━━━━━━━━━━━━━━━━━━━
+📦 *Manufacturing Cost / Pc:* ${unitCost}
+💰 *Wholesale Price / Pc:* ${unitPrice}
+📊 *Wholesale Bulk (${activeBulkQty} Pcs):* ${bulkPrice} (Cost: ${bulkCost})
+━━━━━━━━━━━━━━━━━━━━
+_Ready for custom production. Contact us for bulk orders._`;
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      toast('Copied wholesale quote for WhatsApp! 📋');
+    }).catch(() => {
+      prompt('Copy quote text below:', text);
+    });
+  } else {
+    prompt('Copy quote text below:', text);
+  }
+}
+
+// ── Tab 2: Saved Recipes Management ──────────────────────────────────────────
+function renderSavedRecipes(filterText = '') {
+  const grid = document.getElementById('recipes-card-grid');
+  if (!grid) return;
+
+  const query = (filterText || document.getElementById('recipe-search')?.value || '').toLowerCase().trim();
+  const list = query 
+    ? calcRecipes.filter(r => (r.name || '').toLowerCase().includes(query) || (r.category || '').toLowerCase().includes(query))
+    : calcRecipes;
+
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">
+      ${query ? 'No matching recipes found.' : 'No saved recipes yet. Build your first bracelet in the Calculator!'}
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(rec => {
+    const items = rec.bracelet_recipe_items || [];
+    const stoneNames = items.map(it => `${it.stones?.name || 'Stone'} (${it.bead_count})`).join(', ');
+    const cost = parseFloat(rec.total_cost_per_piece || 0).toFixed(2);
+    const price = parseFloat(rec.suggested_price || 0).toFixed(2);
+
+    return `
+      <div class="recipe-box">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div class="recipe-box-title">${rec.name}</div>
+            <span class="badge" style="font-size:0.65rem;">${rec.target_beads} Beads</span>
+          </div>
+          <div class="recipe-box-cat">${rec.category || 'Custom'}</div>
+          <div style="font-size:0.8rem;color:var(--text-dim);margin-bottom:12px;line-height:1.4;">
+            ${stoneNames || 'No stones listed'}
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg3);padding:10px 12px;border-radius:6px;margin-bottom:12px;">
+            <div>
+              <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Cost / Pc</div>
+              <div style="font-weight:700;color:var(--gold);font-size:1.1rem;">₹${cost}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Wholesale Price</div>
+              <div style="font-weight:700;color:var(--emerald-light);font-size:1.1rem;">₹${price}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="loadRecipeIntoBuilder(${rec.id})" style="flex:1;justify-content:center;">Load</button>
+            <button class="btn btn-outline btn-sm" onclick="openRecalculateModal(${rec.id})" title="Check updated stone rates">Recalculate</button>
+            <button class="btn btn-ghost btn-sm" onclick="duplicateRecipe(${rec.id})" title="Duplicate">Copy</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteRecipePrompt(${rec.id})" style="color:var(--ruby-light);" title="Delete">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterRecipes() {
+  renderSavedRecipes();
+}
+
+function loadRecipeIntoBuilder(recipeId) {
+  const rec = calcRecipes.find(r => r.id === recipeId);
+  if (!rec) return;
+
+  editingRecipeId = rec.id;
+  document.getElementById('calc-b-name').value = rec.name || '';
+  document.getElementById('calc-b-category') && (document.getElementById('calc-b-category').value = rec.category || 'Custom');
+  document.getElementById('calc-b-target-beads').value = rec.target_beads || 24;
+
+  const extra = rec.extra_costs || {};
+  document.getElementById('calc-cost-string').value = extra.string !== undefined ? extra.string : 4;
+  document.getElementById('calc-cost-labour').value = extra.labour !== undefined ? extra.labour : 6;
+  document.getElementById('calc-cost-packaging').value = extra.packaging !== undefined ? extra.packaging : 5;
+  document.getElementById('calc-cost-accessories').value = extra.accessories !== undefined ? extra.accessories : 0;
+  document.getElementById('calc-cost-wastage').value = extra.wastage_pct !== undefined ? extra.wastage_pct : 0;
+  document.getElementById('calc-wastage-val').textContent = (extra.wastage_pct || 0) + '%';
+  document.getElementById('calc-margin-slider').value = rec.profit_margin_pct || 40;
+  document.getElementById('calc-margin-val').textContent = (rec.profit_margin_pct || 40) + '%';
+
+  const items = rec.bracelet_recipe_items || [];
+  calcRows = items.map(it => ({
+    stoneId: it.stone_id,
+    quality: it.quality || 'AA',
+    beadCount: it.bead_count || 1,
+    priceRecordId: it.price_record_id,
+    supplierName: it.supplier_name || 'Selected Supplier',
+    costPerBead: parseFloat(it.cost_per_bead || 0),
+    isOverride: false
+  }));
+
+  switchCalcTab('builder');
+  renderCalcRows();
+  recalculateTotals();
+  toast(`Loaded recipe "${rec.name}"`);
+}
+
+function duplicateRecipe(recipeId) {
+  const rec = calcRecipes.find(r => r.id === recipeId);
+  if (!rec) return;
+  loadRecipeIntoBuilder(recipeId);
+  editingRecipeId = null; // New recipe
+  document.getElementById('calc-b-name').value = rec.name + ' (Copy)';
+  toast('Created copy in calculator. Tap Save to record.');
+}
+
+function deleteRecipePrompt(recipeId) {
+  const rec = calcRecipes.find(r => r.id === recipeId);
+  const name = rec ? rec.name : `Recipe #${recipeId}`;
+  confirm('Delete Recipe', `Are you sure you want to delete "${name}"?`, async () => {
+    try {
+      const res = await fetch(API + `/api/recipes/${recipeId}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast('Recipe deleted');
+        calcRecipes = calcRecipes.filter(r => r.id !== recipeId);
+        renderSavedRecipes();
+      } else {
+        toast('Failed to delete recipe', 'error');
+      }
+    } catch (e) {
+      toast('Error deleting recipe', 'error');
+    }
+  });
+}
+
+async function openRecalculateModal(recipeId) {
+  activeRecalcId = recipeId;
+  const rec = calcRecipes.find(r => r.id === recipeId);
+  if (!rec) return;
+
+  const msgEl = document.getElementById('recalc-modal-msg');
+  const tbody = document.getElementById('recalc-modal-tbody');
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;">Fetching latest supplier price records…</td></tr>';
+  openModal('recalc-modal');
+
+  try {
+    const res = await fetch(API + `/api/recipes/${recipeId}/recalculate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apply: false })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      document.getElementById('recalc-old-cost').textContent = '₹' + data.old_total_cost.toFixed(2);
+      document.getElementById('recalc-new-cost').textContent = '₹' + data.new_total_cost.toFixed(2);
+      
+      const diffEl = document.getElementById('recalc-diff-badge');
+      const diff = data.cost_difference;
+      if (Math.abs(diff) < 0.01) {
+        diffEl.textContent = '₹0.00 (No Price Change)';
+        diffEl.style.color = 'var(--text-dim)';
+      } else if (diff < 0) {
+        diffEl.textContent = `-₹${Math.abs(diff).toFixed(2)} (Cheaper! 📉)`;
+        diffEl.style.color = 'var(--emerald-light)';
+      } else {
+        diffEl.textContent = `+₹${diff.toFixed(2)} (Cost Increased 📈)`;
+        diffEl.style.color = 'var(--ruby-light)';
+      }
+
+      const changes = data.item_changes || [];
+      tbody.innerHTML = changes.map(ch => {
+        const st = calcStones.find(s => s.id == ch.stone_id);
+        const name = st ? st.name : 'Stone';
+        const itemDiff = ch.new_cost_per_bead - ch.old_cost_per_bead;
+        const diffDisplay = Math.abs(itemDiff) < 0.001 
+          ? '<span style="color:var(--text-muted);">Unchanged</span>'
+          : (itemDiff < 0 
+            ? `<span style="color:var(--emerald-light);">-₹${Math.abs(itemDiff).toFixed(2)}</span>`
+            : `<span style="color:var(--ruby-light);">+₹${itemDiff.toFixed(2)}</span>`);
+
+        return `
+          <tr>
+            <td><strong>${name}</strong> (${ch.quality})</td>
+            <td>${ch.bead_count}</td>
+            <td>₹${ch.old_cost_per_bead.toFixed(2)}</td>
+            <td style="font-weight:600;color:var(--gold);">₹${ch.new_cost_per_bead.toFixed(2)}</td>
+            <td>${diffDisplay}</td>
+          </tr>
+        `;
+      }).join('');
+    } else {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--ruby-light);padding:14px;">${data.error || 'Failed to recalculate'}</td></tr>`;
+    }
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--ruby-light);padding:14px;">Error checking rates</td></tr>';
+  }
+}
+
+async function applyRecalculatedPrices() {
+  if (!activeRecalcId) return;
+  const btn = document.getElementById('recalc-apply-btn');
+  btn.disabled = true;
+  btn.textContent = 'Updating…';
+
+  try {
+    const res = await fetch(API + `/api/recipes/${activeRecalcId}/recalculate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apply: true })
+    });
+    if (res.ok) {
+      toast('Recipe updated with latest active stone rates!');
+      closeModal('recalc-modal');
+      const rRes = await fetch(API + '/api/recipes');
+      calcRecipes = await rRes.json();
+      renderSavedRecipes();
+    } else {
+      toast('Failed to apply prices', 'error');
+    }
+  } catch (e) {
+    toast('Network error updating recipe', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Apply & Save New Prices';
+  }
+}
+
+// ── Tab 3: Stone Purchase Prices Management ──────────────────────────────────
+function renderStonePricesTable() {
+  const tbody = document.getElementById('prices-tbody');
+  if (!tbody) return;
+
+  const query = (document.getElementById('price-search')?.value || '').toLowerCase().trim();
+  const list = query 
+    ? calcPrices.filter(p => (p.stones?.name || '').toLowerCase().includes(query) || (p.quality || '').toLowerCase().includes(query) || (p.suppliers?.name || '').toLowerCase().includes(query))
+    : calcPrices;
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">
+      ${query ? 'No matching price records found.' : 'No stone purchase prices added yet. Tap "Add Purchase Price" above!'}
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(p => {
+    const sName = p.stones?.name || `Stone #${p.stone_id}`;
+    const suppName = p.suppliers?.name || `Supplier #${p.supplier_id}`;
+    const unitLabel = (p.purchase_unit || '100_beads').replace('_', ' ');
+
+    return `
+      <tr>
+        <td><strong>${sName}</strong></td>
+        <td><span class="badge">${p.quality}</span></td>
+        <td>${suppName}</td>
+        <td>₹${parseFloat(p.purchase_price).toFixed(0)} / ${unitLabel}</td>
+        <td style="font-weight:700;color:var(--gold);">₹${parseFloat(p.cost_per_bead).toFixed(4)}</td>
+        <td>
+          <input type="checkbox" ${p.in_stock ? 'checked' : ''} onchange="togglePriceStock(${p.id}, this.checked)" title="In Stock toggle">
+        </td>
+        <td>
+          <span style="font-size:0.75rem;color:${p.is_active ? 'var(--emerald-light)' : 'var(--text-muted)'};">
+            ${p.is_active ? '● Active' : '○ Inactive'}
+          </span>
+        </td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-ghost btn-sm" onclick="openPriceModal(${p.id})" title="Edit">✎</button>
+          <button class="btn btn-ghost btn-sm" onclick="deletePricePrompt(${p.id})" style="color:var(--ruby-light);" title="Delete">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterPriceRecords() {
+  renderStonePricesTable();
+}
+
+function openPriceModal(priceId = null) {
+  const title = document.getElementById('price-modal-title');
+  const editId = document.getElementById('edit-price-id');
+  const stoneSel = document.getElementById('price-stone-select');
+  const suppSel = document.getElementById('price-supplier-select');
+
+  // Populate stones
+  stoneSel.innerHTML = calcStones.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  
+  // Populate suppliers
+  if (calcSuppliers && calcSuppliers.length) {
+    suppSel.innerHTML = calcSuppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  } else {
+    suppSel.innerHTML = '<option value="">No suppliers added yet</option>';
+  }
+
+  if (priceId) {
+    const p = calcPrices.find(x => x.id === priceId);
+    if (!p) return;
+    title.textContent = 'Edit Stone Purchase Price';
+    editId.value = p.id;
+    stoneSel.value = p.stone_id;
+    suppSel.value = p.supplier_id || '';
+    document.getElementById('price-quality-select').value = p.quality || 'AA';
+    document.getElementById('price-amount').value = p.purchase_price;
+    document.getElementById('price-unit').value = p.purchase_unit || '100_beads';
+    document.getElementById('price-bead-count').value = p.bead_count || '';
+    document.getElementById('price-in-stock').checked = p.in_stock !== false;
+    document.getElementById('price-is-active').checked = p.is_active !== false;
+    document.getElementById('price-notes').value = p.notes || '';
+  } else {
+    title.textContent = 'Add Stone Purchase Price';
+    editId.value = '';
+    document.getElementById('price-amount').value = '';
+    document.getElementById('price-bead-count').value = '';
+    document.getElementById('price-in-stock').checked = true;
+    document.getElementById('price-is-active').checked = true;
+    document.getElementById('price-notes').value = '';
+  }
+
+  onPriceUnitChange();
+  updateModalCostPerBeadPreview();
+  openModal('price-modal');
+}
+
+function onPriceUnitChange() {
+  const unit = document.getElementById('price-unit')?.value;
+  const beadWrap = document.getElementById('price-bead-count-wrap');
+  if (beadWrap) {
+    beadWrap.style.display = (unit === 'per_strand' || unit === 'per_kg') ? 'block' : 'none';
+  }
+  updateModalCostPerBeadPreview();
+}
+
+function updateModalCostPerBeadPreview() {
+  const price = parseFloat(document.getElementById('price-amount')?.value) || 0;
+  const unit = document.getElementById('price-unit')?.value || '100_beads';
+  const beadCount = parseInt(document.getElementById('price-bead-count')?.value) || 0;
+
+  let cpb = 0;
+  if (unit === 'per_bead') cpb = price;
+  else if (unit === '100_beads') cpb = price / 100.0;
+  else if (beadCount > 0) cpb = price / beadCount;
+  else cpb = price / 100.0;
+
+  const prev = document.getElementById('price-calculated-preview');
+  if (prev) prev.textContent = '₹' + cpb.toFixed(4);
+}
+
+async function saveStonePrice() {
+  const stoneId = document.getElementById('price-stone-select')?.value;
+  const suppId = document.getElementById('price-supplier-select')?.value;
+  const quality = document.getElementById('price-quality-select')?.value || 'Standard';
+  const price = parseFloat(document.getElementById('price-amount')?.value);
+  const unit = document.getElementById('price-unit')?.value || '100_beads';
+  const beadCount = parseInt(document.getElementById('price-bead-count')?.value) || null;
+  const inStock = document.getElementById('price-in-stock')?.checked;
+  const isActive = document.getElementById('price-is-active')?.checked;
+  const notes = document.getElementById('price-notes')?.value || '';
+  const editId = document.getElementById('edit-price-id')?.value;
+
+  if (!stoneId) { toast('Please select a gemstone', 'error'); return; }
+  if (isNaN(price) || price <= 0) { toast('Please enter a valid purchase price', 'error'); return; }
+
+  const payload = {
+    stone_id: parseInt(stoneId),
+    supplier_id: suppId ? parseInt(suppId) : null,
+    quality: quality,
+    purchase_price: price,
+    purchase_unit: unit,
+    bead_count: beadCount,
+    in_stock: inStock,
+    is_active: isActive,
+    notes: notes
+  };
+
+  const btn = document.getElementById('save-price-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  try {
+    const url = editId ? (API + `/api/stone-prices/${editId}`) : (API + '/api/stone-prices');
+    const method = editId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      toast('Price record saved!');
+      closeModal('price-modal');
+      const pRes = await fetch(API + '/api/stone-prices');
+      calcPrices = await pRes.json();
+      renderStonePricesTable();
+      const cPBadge = document.getElementById('calc-price-count');
+      if (cPBadge) cPBadge.textContent = calcPrices.length || '0';
+      // Refresh current builder rows in case prices changed
+      calcRows.forEach((r, i) => { if (!r.isOverride) autoRecommendForIndex(i); });
+    } else {
+      toast(data.error || 'Failed to save price record', 'error');
+    }
+  } catch (e) {
+    toast('Error saving price record', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Price Record';
+  }
+}
+
+async function togglePriceStock(priceId, inStock) {
+  try {
+    await fetch(API + `/api/stone-prices/${priceId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ in_stock: inStock })
+    });
+    const p = calcPrices.find(x => x.id === priceId);
+    if (p) p.in_stock = inStock;
+    toast(`Stock status updated to ${inStock ? 'In Stock' : 'Out of Stock'}`);
+  } catch (e) {
+    toast('Failed to update stock status', 'error');
+  }
+}
+
+function deletePricePrompt(priceId) {
+  confirm('Delete Price Record', 'Are you sure you want to delete this purchase price record?', async () => {
+    try {
+      const res = await fetch(API + `/api/stone-prices/${priceId}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast('Price record deleted');
+        calcPrices = calcPrices.filter(p => p.id !== priceId);
+        renderStonePricesTable();
+        const cPBadge = document.getElementById('calc-price-count');
+        if (cPBadge) cPBadge.textContent = calcPrices.length || '0';
+      } else {
+        toast('Failed to delete', 'error');
+      }
+    } catch (e) {
+      toast('Error deleting', 'error');
+    }
+  });
+}
+
+// ── Tab 4: Suppliers Management ──────────────────────────────────────────────
+function renderSuppliersTable() {
+  const tbody = document.getElementById('suppliers-tbody');
+  if (!tbody) return;
+
+  if (!calcSuppliers || !calcSuppliers.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">
+      No suppliers added yet. Tap "Add Supplier" above to record your gemstone bead vendors!
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = calcSuppliers.map(s => {
+    const date = s.created_at ? new Date(s.created_at).toLocaleDateString('en-IN') : '—';
+    return `
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td>${s.phone || '—'}</td>
+        <td style="max-width:250px;color:var(--text-dim);">${s.notes || '—'}</td>
+        <td>${date}</td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="openSupplierModal(${s.id})" title="Edit">✎</button>
+          <button class="btn btn-ghost btn-sm" onclick="deleteSupplierPrompt(${s.id})" style="color:var(--ruby-light);" title="Delete">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openSupplierModal(suppId = null) {
+  const title = document.getElementById('supplier-modal-title');
+  const editId = document.getElementById('edit-supplier-id');
+
+  if (suppId) {
+    const s = calcSuppliers.find(x => x.id === suppId);
+    if (!s) return;
+    title.textContent = 'Edit Supplier';
+    editId.value = s.id;
+    document.getElementById('supp-name').value = s.name || '';
+    document.getElementById('supp-phone').value = s.phone || '';
+    document.getElementById('supp-notes').value = s.notes || '';
+  } else {
+    title.textContent = 'Add Supplier';
+    editId.value = '';
+    document.getElementById('supp-name').value = '';
+    document.getElementById('supp-phone').value = '';
+    document.getElementById('supp-notes').value = '';
+  }
+  openModal('supplier-modal');
+}
+
+async function saveSupplier() {
+  const name = (document.getElementById('supp-name')?.value || '').trim();
+  const phone = (document.getElementById('supp-phone')?.value || '').trim();
+  const notes = (document.getElementById('supp-notes')?.value || '').trim();
+  const editId = document.getElementById('edit-supplier-id')?.value;
+
+  if (!name) { toast('Supplier name is required', 'error'); return; }
+
+  const payload = { name, phone, notes };
+  const btn = document.getElementById('save-supp-btn');
+  btn.disabled = true;
+
+  try {
+    const url = editId ? (API + `/api/suppliers/${editId}`) : (API + '/api/suppliers');
+    const method = editId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      toast(`Supplier "${name}" saved!`);
+      closeModal('supplier-modal');
+      const suppRes = await fetch(API + '/api/suppliers');
+      calcSuppliers = await suppRes.json();
+      renderSuppliersTable();
+      const cSBadge = document.getElementById('calc-supp-count');
+      if (cSBadge) cSBadge.textContent = calcSuppliers.length || '0';
+    } else {
+      toast(data.error || 'Failed to save supplier', 'error');
+    }
+  } catch (e) {
+    toast('Error saving supplier', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function deleteSupplierPrompt(suppId) {
+  const s = calcSuppliers.find(x => x.id === suppId);
+  const name = s ? s.name : `Supplier #${suppId}`;
+  confirm('Delete Supplier', `Delete "${name}"? Price records associated with this supplier will remain.`, async () => {
+    try {
+      const res = await fetch(API + `/api/suppliers/${suppId}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast('Supplier deleted');
+        calcSuppliers = calcSuppliers.filter(x => x.id !== suppId);
+        renderSuppliersTable();
+        const cSBadge = document.getElementById('calc-supp-count');
+        if (cSBadge) cSBadge.textContent = calcSuppliers.length || '0';
+      } else {
+        toast('Failed to delete', 'error');
+      }
+    } catch (e) {
+      toast('Error deleting supplier', 'error');
+    }
+  });
+}
+
+// ── Theme Toggle ─────────────────────────────────────────────────────────────
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark-theme');
+  localStorage.setItem('admin-theme', isDark ? 'dark' : 'light');
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) btn.textContent = isDark ? '🌙 Dark' : '☀️ White';
+}
+
+function initThemeBtn() {
+  const btn = document.getElementById('theme-toggle-btn');
+  if (!btn) return;
+  const isDark = document.documentElement.classList.contains('dark-theme');
+  btn.textContent = isDark ? '🌙 Dark' : '☀️ White';
+}
+
 // ── Init ──────────────────────────────────────────────────────────────────────
 async function init() {
   buildExtraGrid();
+  initThemeBtn();
   await loadStats();
   await loadCategories();
   await loadStones();
+  loadCalculatorData();
   try {
     const res = await fetch(API + '/api/reviews');
     const revs = await res.json();
